@@ -6,7 +6,9 @@ export type StoreName =
   | 'Thiruvannamalai'
   | 'Kootapalli'
   | 'Kumbakonam'
-  | 'GM Fashions Warehouse';
+  | 'GM Fashions Warehouse'
+  | 'GM E-Shop'
+  | 'Wholesale Showroom';
 
 export const ALL_STORES: StoreName[] = [
   'Salem',
@@ -17,10 +19,12 @@ export const ALL_STORES: StoreName[] = [
   'Kootapalli',
   'Kumbakonam',
   'GM Fashions Warehouse',
+  'GM E-Shop',
+  'Wholesale Showroom',
 ];
 
 // Specific order required for Toon Label Excel Output:
-// [Color, Toon Label, Size, Kootapalli, Karur, Salem, Namakkal, Kumbakonam, Thiruvannamalai, Mallur, Size Total]
+// [Color, Toon Label, Size, Kootapalli, Karur, Salem, Namakkal, Kumbakonam, Thiruvannamalai, Mallur, GM Fashions Warehouse, GM E-Shop, Wholesale Showroom, Size Total]
 export const TOON_EXCEL_STORES: StoreName[] = [
   'Kootapalli',
   'Karur',
@@ -30,6 +34,8 @@ export const TOON_EXCEL_STORES: StoreName[] = [
   'Thiruvannamalai',
   'Mallur',
   'GM Fashions Warehouse',
+  'GM E-Shop',
+  'Wholesale Showroom',
 ];
 
 export interface MappedInventoryItem {
@@ -62,6 +68,8 @@ export interface ToonMatrixRow {
   thiruvannamalai: number;
   mallur: number;
   gmFashionsWarehouse: number;
+  gmEShop: number;
+  wholesaleShowroom: number;
   sizeTotal: number;
 }
 
@@ -114,5 +122,7 @@ export interface SalesMatrixRow {
   thiruvannamalai: number;
   mallur: number;
   gmFashionsWarehouse: number;
+  gmEShop: number;
+  wholesaleShowroom: number;
   totalSales: number;
 }

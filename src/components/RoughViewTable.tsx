@@ -57,6 +57,8 @@ const ALL_STORE_KEYS: MatrixStoreKey[] = [
   'thiruvannamalai',
   'mallur',
   'gmFashionsWarehouse',
+  'gmEShop',
+  'wholesaleShowroom',
 ];
 
 interface RoughViewTableProps {
@@ -75,6 +77,8 @@ const ALLOWED_STORE_DISPLAYS = new Set([
   'TIRUVANNAMALAI',
   'KARUR',
   'GM FASHIONS WAREHOUSE',
+  'GM E-SHOP',
+  'WHOLESALE SHOWROOM',
 ]);
 
 const PREFERRED_ORDER = [
@@ -86,6 +90,8 @@ const PREFERRED_ORDER = [
   'TIRUVANNAMALAI',
   'KARUR',
   'GM FASHIONS WAREHOUSE',
+  'GM E-SHOP',
+  'WHOLESALE SHOWROOM',
 ];
 
 export interface AvailableStoreStock {
@@ -486,6 +492,8 @@ export function RoughViewTable({
         acc.thiruvannamalai += r.thiruvannamalai;
         acc.mallur += r.mallur;
         acc.gmFashionsWarehouse += r.gmFashionsWarehouse;
+        acc.gmEShop += r.gmEShop;
+        acc.wholesaleShowroom += r.wholesaleShowroom;
         acc.sizeTotal += r.sizeTotal;
         return acc;
       },
@@ -498,6 +506,8 @@ export function RoughViewTable({
         thiruvannamalai: 0,
         mallur: 0,
         gmFashionsWarehouse: 0,
+        gmEShop: 0,
+        wholesaleShowroom: 0,
         sizeTotal: 0,
       }
     );
@@ -515,6 +525,8 @@ export function RoughViewTable({
         acc.thiruvannamalai += r.thiruvannamalai;
         acc.mallur += r.mallur;
         acc.gmFashionsWarehouse += r.gmFashionsWarehouse;
+        acc.gmEShop += r.gmEShop;
+        acc.wholesaleShowroom += r.wholesaleShowroom;
         acc.sizeTotal += r.sizeTotal;
         return acc;
       },
@@ -527,6 +539,8 @@ export function RoughViewTable({
         thiruvannamalai: 0,
         mallur: 0,
         gmFashionsWarehouse: 0,
+        gmEShop: 0,
+        wholesaleShowroom: 0,
         sizeTotal: 0,
       }
     );
@@ -1183,6 +1197,16 @@ export function RoughViewTable({
                                             WH
                                           </span>
                                         )}
+                                        {st.storeName === 'GM E-SHOP' && (
+                                          <span className="text-[9px] px-1 py-0.2 rounded font-bold uppercase bg-sky-100 text-sky-800">
+                                            E-SHOP
+                                          </span>
+                                        )}
+                                        {st.storeName === 'WHOLESALE SHOWROOM' && (
+                                          <span className="text-[9px] px-1 py-0.2 rounded font-bold uppercase bg-amber-100 text-amber-800">
+                                            WS
+                                          </span>
+                                        )}
                                       </div>
                                       <div className="flex items-baseline gap-1">
                                         <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#059669] leading-none">
@@ -1244,14 +1268,16 @@ export function RoughViewTable({
                     <th className="px-3.5 py-3">Color</th>
                     <th className="px-3.5 py-3 font-mono">Toon Label</th>
                     <th className="px-3.5 py-3 text-center">Size</th>
-                    <th className="px-3.5 py-3 text-right">Kootapalli</th>
-                    <th className="px-3.5 py-3 text-right">Karur</th>
-                    <th className="px-3.5 py-3 text-right">Salem</th>
-                    <th className="px-3.5 py-3 text-right">Namakkal</th>
-                    <th className="px-3.5 py-3 text-right">Kumbakonam</th>
-                    <th className="px-3.5 py-3 text-right">Thiruvannamalai</th>
-                    <th className="px-3.5 py-3 text-right">Mallur</th>
-                    <th className="px-3.5 py-3 text-right">GM Fashions WH</th>
+                    <th className="px-3.5 py-3 text-right" title="Koottappalli">KP</th>
+                    <th className="px-3.5 py-3 text-right" title="Karur">KR</th>
+                    <th className="px-3.5 py-3 text-right" title="Salem">SLM</th>
+                    <th className="px-3.5 py-3 text-right" title="Namakkal">NKL</th>
+                    <th className="px-3.5 py-3 text-right" title="Kumbakonam">KUM</th>
+                    <th className="px-3.5 py-3 text-right" title="Thiruvannamalai">TVM</th>
+                    <th className="px-3.5 py-3 text-right" title="Mallur">MLR</th>
+                    <th className="px-3.5 py-3 text-right" title="GM Fashions Warehouse">GMW</th>
+                    <th className="px-3.5 py-3 text-right" title="GM E-Shop">GM E-Shop</th>
+                    <th className="px-3.5 py-3 text-right" title="Wholesale Showroom">WR</th>
                     <th className="px-3.5 py-3 text-right font-bold text-indigo-700 bg-indigo-50/70">
                       Size Total
                     </th>
@@ -1260,7 +1286,7 @@ export function RoughViewTable({
                 <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
                   {matrixData.length === 0 ? (
                     <tr>
-                      <td colSpan={12} className="py-8 text-center text-slate-400">
+                      <td colSpan={14} className="py-8 text-center text-slate-400">
                         No matrix data available.
                       </td>
                     </tr>
@@ -1376,6 +1402,24 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
+                          <td className="px-3.5 py-2.5 text-right font-mono">
+                            {row.gmEShop > 0 ? (
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-bold border border-sky-200">
+                                {row.gmEShop}
+                              </span>
+                            ) : (
+                              <span className="text-slate-300">0</span>
+                            )}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-right font-mono">
+                            {row.wholesaleShowroom > 0 ? (
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                                {row.wholesaleShowroom}
+                              </span>
+                            ) : (
+                              <span className="text-slate-300">0</span>
+                            )}
+                          </td>
                           <td className="px-3.5 py-2.5 text-right font-mono font-bold text-indigo-700 bg-indigo-50/50">
                             {row.sizeTotal}
                           </td>
@@ -1400,6 +1444,8 @@ export function RoughViewTable({
                       <td className="px-3.5 py-3 text-right font-mono">{matrixTotals.thiruvannamalai}</td>
                       <td className="px-3.5 py-3 text-right font-mono">{matrixTotals.mallur}</td>
                       <td className="px-3.5 py-3 text-right font-mono">{matrixTotals.gmFashionsWarehouse}</td>
+                      <td className="px-3.5 py-3 text-right font-mono">{matrixTotals.gmEShop}</td>
+                      <td className="px-3.5 py-3 text-right font-mono">{matrixTotals.wholesaleShowroom}</td>
                       <td className="px-3.5 py-3 text-right font-mono font-black text-amber-950 bg-amber-100/80">
                         {matrixTotals.sizeTotal}
                       </td>
@@ -1606,14 +1652,16 @@ export function RoughViewTable({
                       <th className="px-3.5 py-3">Color</th>
                       <th className="px-3.5 py-3 font-mono">Toon Label</th>
                       <th className="px-3.5 py-3 text-center">Size</th>
-                      <th className="px-3.5 py-3 text-right">Kootapalli</th>
-                      <th className="px-3.5 py-3 text-right">Karur</th>
-                      <th className="px-3.5 py-3 text-right">Salem</th>
-                      <th className="px-3.5 py-3 text-right">Namakkal</th>
-                      <th className="px-3.5 py-3 text-right">Kumbakonam</th>
-                      <th className="px-3.5 py-3 text-right">Thiruvannamalai</th>
-                      <th className="px-3.5 py-3 text-right">Mallur</th>
-                      <th className="px-3.5 py-3 text-right">GM Fashions WH</th>
+                      <th className="px-3.5 py-3 text-right" title="Koottappalli">KP</th>
+                      <th className="px-3.5 py-3 text-right" title="Karur">KR</th>
+                      <th className="px-3.5 py-3 text-right" title="Salem">SLM</th>
+                      <th className="px-3.5 py-3 text-right" title="Namakkal">NKL</th>
+                      <th className="px-3.5 py-3 text-right" title="Kumbakonam">KUM</th>
+                      <th className="px-3.5 py-3 text-right" title="Thiruvannamalai">TVM</th>
+                      <th className="px-3.5 py-3 text-right" title="Mallur">MLR</th>
+                      <th className="px-3.5 py-3 text-right" title="GM Fashions Warehouse">GMW</th>
+                      <th className="px-3.5 py-3 text-right" title="GM E-Shop">GM E-Shop</th>
+                      <th className="px-3.5 py-3 text-right" title="Wholesale Showroom">WR</th>
                       <th className="px-3.5 py-3 text-right font-bold text-purple-900 bg-purple-100/80">
                         Size Total
                       </th>
@@ -1692,6 +1740,12 @@ export function RoughViewTable({
                             <td className="px-3.5 py-2.5 text-right font-mono">
                               {renderShuffledMatrixCell('gmFashionsWarehouse', row)}
                             </td>
+                            <td className="px-3.5 py-2.5 text-right font-mono">
+                              {renderShuffledMatrixCell('gmEShop', row)}
+                            </td>
+                            <td className="px-3.5 py-2.5 text-right font-mono">
+                              {renderShuffledMatrixCell('wholesaleShowroom', row)}
+                            </td>
                             <td className="px-3.5 py-2.5 text-right font-mono font-bold text-purple-900 bg-purple-50/70">
                               {row.sizeTotal}
                             </td>
@@ -1755,7 +1809,7 @@ export function RoughViewTable({
                           {/* INLINE ROW TRANSFER BUILDER */}
                           {isRowEditing && shuffleMode === 'manual' && (
                             <tr className="bg-purple-50 border-y-2 border-purple-300">
-                              <td colSpan={13} className="px-4 py-2.5">
+                              <td colSpan={15} className="px-4 py-2.5">
                                 <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-lg border border-purple-200 shadow-xs">
                                   <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
@@ -1875,6 +1929,8 @@ export function RoughViewTable({
                         <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.thiruvannamalai}</td>
                         <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.mallur}</td>
                         <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmFashionsWarehouse}</td>
+                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmEShop}</td>
+                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.wholesaleShowroom}</td>
                         <td className="px-3.5 py-3 text-right font-mono font-black text-purple-950 bg-purple-200/90">
                           {shuffledTotals.sizeTotal}
                         </td>
@@ -1926,14 +1982,16 @@ export function RoughViewTable({
                       <th className="px-3.5 py-3">Color</th>
                       <th className="px-3.5 py-3 font-mono">Toon Label</th>
                       <th className="px-3.5 py-3 text-center">Size</th>
-                      <th className="px-3.5 py-3 text-right">Kootapalli</th>
-                      <th className="px-3.5 py-3 text-right">Karur</th>
-                      <th className="px-3.5 py-3 text-right">Salem</th>
-                      <th className="px-3.5 py-3 text-right">Namakkal</th>
-                      <th className="px-3.5 py-3 text-right">Kumbakonam</th>
-                      <th className="px-3.5 py-3 text-right">Thiruvannamalai</th>
-                      <th className="px-3.5 py-3 text-right">Mallur</th>
-                      <th className="px-3.5 py-3 text-right">GM Fashions WH</th>
+                      <th className="px-3.5 py-3 text-right" title="Koottappalli">KP</th>
+                      <th className="px-3.5 py-3 text-right" title="Karur">KR</th>
+                      <th className="px-3.5 py-3 text-right" title="Salem">SLM</th>
+                      <th className="px-3.5 py-3 text-right" title="Namakkal">NKL</th>
+                      <th className="px-3.5 py-3 text-right" title="Kumbakonam">KUM</th>
+                      <th className="px-3.5 py-3 text-right" title="Thiruvannamalai">TVM</th>
+                      <th className="px-3.5 py-3 text-right" title="Mallur">MLR</th>
+                      <th className="px-3.5 py-3 text-right" title="GM Fashions Warehouse">GMW</th>
+                      <th className="px-3.5 py-3 text-right" title="GM E-Shop">GM E-Shop</th>
+                      <th className="px-3.5 py-3 text-right" title="Wholesale Showroom">WR</th>
                       <th className="px-3.5 py-3 text-right font-bold text-emerald-950 bg-emerald-100">
                         Size Total
                       </th>
@@ -2051,6 +2109,24 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
+                          <td className="px-3.5 py-2.5 text-right font-mono">
+                            {row.gmEShop > 0 ? (
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 font-bold border border-sky-200">
+                                {row.gmEShop}
+                              </span>
+                            ) : (
+                              <span className="text-slate-300">0</span>
+                            )}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-right font-mono">
+                            {row.wholesaleShowroom > 0 ? (
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold border border-amber-200">
+                                {row.wholesaleShowroom}
+                              </span>
+                            ) : (
+                              <span className="text-slate-300">0</span>
+                            )}
+                          </td>
                           <td className="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-950 bg-emerald-50/70">
                             {row.sizeTotal}
                           </td>
@@ -2074,6 +2150,8 @@ export function RoughViewTable({
                         <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.thiruvannamalai}</td>
                         <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.mallur}</td>
                         <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmFashionsWarehouse}</td>
+                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmEShop}</td>
+                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.wholesaleShowroom}</td>
                         <td className="px-3.5 py-3 text-right font-mono font-black text-emerald-950 bg-emerald-200/90">
                           {shuffledTotals.sizeTotal}
                         </td>

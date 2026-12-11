@@ -8,26 +8,25 @@ export type MatrixStoreKey =
   | 'kumbakonam'
   | 'thiruvannamalai'
   | 'mallur'
-  | 'gmFashionsWarehouse';
+  | 'gmFashionsWarehouse'
+  | 'gmEShop'
+  | 'wholesaleShowroom';
 
-// Shortcuts exactly as specified:
-// Koottapalli na - KP,
-// Karur - KR,
-// Salem - SLM,
-// Namakkal - NML,
-// Kumbakonam - KUM,
-// Thiruvannamalai - Tir,
-// Mallur - MLR,
-// GM warhouse - GMW
+// Store Matrix & Shuffle shortcuts as specified:
+// Koottapalli -> KP, Namakkal -> NKL, Karur -> KR, Salem -> SLM,
+// Kumbakonam -> KUM, Mallur -> MLR, Tiruvannamalai -> TVM,
+// GM Warehouse -> GMW, GM E-Shop -> GM E-Shop, Wholesale room -> WR
 export const STORE_SHORTCUTS: Record<MatrixStoreKey, string> = {
   kootapalli: 'KP',
   karur: 'KR',
   salem: 'SLM',
-  namakkal: 'NML',
+  namakkal: 'NKL',
   kumbakonam: 'KUM',
-  thiruvannamalai: 'Tir',
+  thiruvannamalai: 'TVM',
   mallur: 'MLR',
   gmFashionsWarehouse: 'GMW',
+  gmEShop: 'GM E-Shop',
+  wholesaleShowroom: 'WR',
 };
 
 export const STORE_FULL_NAMES: Record<MatrixStoreKey, string> = {
@@ -39,6 +38,8 @@ export const STORE_FULL_NAMES: Record<MatrixStoreKey, string> = {
   thiruvannamalai: 'Thiruvannamalai',
   mallur: 'Mallur',
   gmFashionsWarehouse: 'GM Fashions Warehouse',
+  gmEShop: 'GM E-Shop',
+  wholesaleShowroom: 'Wholesale Showroom',
 };
 
 // User's exact preference order for receiving stock when at 0:
@@ -106,6 +107,8 @@ export function shuffleMatrixRow(row: ToonMatrixRow): ShuffledMatrixRow {
     namakkal: row.namakkal,
     kootapalli: row.kootapalli,
     gmFashionsWarehouse: row.gmFashionsWarehouse,
+    gmEShop: row.gmEShop,
+    wholesaleShowroom: row.wholesaleShowroom,
   };
 
   const cellInfo: Record<MatrixStoreKey, StoreCellShuffleInfo> = {
@@ -117,6 +120,8 @@ export function shuffleMatrixRow(row: ToonMatrixRow): ShuffledMatrixRow {
     namakkal: { originalQty: row.namakkal, shuffledQty: row.namakkal, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
     kootapalli: { originalQty: row.kootapalli, shuffledQty: row.kootapalli, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
     gmFashionsWarehouse: { originalQty: row.gmFashionsWarehouse, shuffledQty: row.gmFashionsWarehouse, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
+    gmEShop: { originalQty: row.gmEShop, shuffledQty: row.gmEShop, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
+    wholesaleShowroom: { originalQty: row.wholesaleShowroom, shuffledQty: row.wholesaleShowroom, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
   };
 
   let totalRedirectedInRow = 0;
@@ -212,6 +217,8 @@ export function shuffleMatrixRow(row: ToonMatrixRow): ShuffledMatrixRow {
     namakkal: currentStocks.namakkal,
     kootapalli: currentStocks.kootapalli,
     gmFashionsWarehouse: currentStocks.gmFashionsWarehouse,
+    gmEShop: currentStocks.gmEShop,
+    wholesaleShowroom: currentStocks.wholesaleShowroom,
     cellInfo,
     totalRedirectedInRow,
     originalRow: row,
@@ -257,6 +264,8 @@ export function applyManualTransfersToMatrixRow(
     namakkal: row.namakkal,
     kootapalli: row.kootapalli,
     gmFashionsWarehouse: row.gmFashionsWarehouse,
+    gmEShop: row.gmEShop,
+    wholesaleShowroom: row.wholesaleShowroom,
   };
 
   const cellInfo: Record<MatrixStoreKey, StoreCellShuffleInfo> = {
@@ -268,6 +277,8 @@ export function applyManualTransfersToMatrixRow(
     namakkal: { originalQty: row.namakkal, shuffledQty: row.namakkal, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
     kootapalli: { originalQty: row.kootapalli, shuffledQty: row.kootapalli, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
     gmFashionsWarehouse: { originalQty: row.gmFashionsWarehouse, shuffledQty: row.gmFashionsWarehouse, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
+    gmEShop: { originalQty: row.gmEShop, shuffledQty: row.gmEShop, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
+    wholesaleShowroom: { originalQty: row.wholesaleShowroom, shuffledQty: row.wholesaleShowroom, isRedirected: false, donatedCount: 0, borrowedDetails: [], donatedToStores: [] },
   };
 
   let totalRedirectedInRow = 0;
@@ -313,6 +324,8 @@ export function applyManualTransfersToMatrixRow(
     namakkal: currentStocks.namakkal,
     kootapalli: currentStocks.kootapalli,
     gmFashionsWarehouse: currentStocks.gmFashionsWarehouse,
+    gmEShop: currentStocks.gmEShop,
+    wholesaleShowroom: currentStocks.wholesaleShowroom,
     cellInfo,
     totalRedirectedInRow,
     originalRow: row,
@@ -335,6 +348,8 @@ export function extractTransfersFromShuffledRow(
     'thiruvannamalai',
     'mallur',
     'gmFashionsWarehouse',
+    'gmEShop',
+    'wholesaleShowroom',
   ];
 
   for (const recipientKey of storeKeys) {

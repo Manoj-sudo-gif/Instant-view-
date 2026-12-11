@@ -56,7 +56,7 @@ export function StoreDropdown({
   // Label text for trigger button
   const getButtonLabel = () => {
     if (isAllStores || selectedStores.length === ALL_STORES.length) {
-      return 'All Stores (8)';
+      return `All Stores (${ALL_STORES.length})`;
     }
     if (selectedStores.length === 0) {
       return 'Select Stores (0)';
@@ -155,6 +155,16 @@ export function StoreDropdown({
                   {(store === 'GM Fashions Warehouse' || store.toLowerCase().includes('warehouse')) && (
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                       Central
+                    </span>
+                  )}
+                  {store === 'GM E-Shop' && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
+                      Online
+                    </span>
+                  )}
+                  {store === 'Wholesale Showroom' && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                      Wholesale
                     </span>
                   )}
                 </label>

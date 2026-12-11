@@ -311,7 +311,7 @@ export function calculateColumnWidths(
     if (header.includes('Total')) return { wch: Math.max(maxLen + 4, 14) };
     if (header === 'Transfer Movements') return { wch: Math.max(maxLen + 4, 24) };
 
-    return { wch: Math.max(maxLen + 4, 14) };
+    return { wch: Math.max(maxLen + 4, 10) };
   });
 }
 

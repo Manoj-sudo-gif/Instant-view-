@@ -132,6 +132,8 @@ export function SalesViewTable({
         acc.thiruvannamalai += r.thiruvannamalai;
         acc.mallur += r.mallur;
         acc.gmFashionsWarehouse += r.gmFashionsWarehouse;
+        acc.gmEShop += r.gmEShop;
+        acc.wholesaleShowroom += r.wholesaleShowroom;
         acc.totalSales += r.totalSales;
         return acc;
       },
@@ -144,6 +146,8 @@ export function SalesViewTable({
         thiruvannamalai: 0,
         mallur: 0,
         gmFashionsWarehouse: 0,
+        gmEShop: 0,
+        wholesaleShowroom: 0,
         totalSales: 0,
       }
     );
@@ -160,6 +164,8 @@ export function SalesViewTable({
       Thiruvannamalai: 0,
       Mallur: 0,
       'GM Fashions Warehouse': 0,
+      'GM E-Shop': 0,
+      'Wholesale Showroom': 0,
     };
 
     for (const item of items) {
@@ -263,7 +269,7 @@ export function SalesViewTable({
       </div>
 
       {/* Store Sales Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
         <button
           type="button"
           onClick={() => setActiveStoreFilter('ALL')}
@@ -285,6 +291,14 @@ export function SalesViewTable({
         {ALL_STORES.map((store) => {
           const qty = storeSalesSummary.summary[store] || 0;
           const isSelected = activeStoreFilter === store;
+          const displayLabel =
+            store === 'GM Fashions Warehouse'
+              ? 'Warehouse'
+              : store === 'Kootapalli'
+              ? 'Koottappalli'
+              : store === 'Wholesale Showroom'
+              ? 'Wholesale'
+              : store;
           return (
             <button
               key={store}
@@ -297,7 +311,7 @@ export function SalesViewTable({
               }`}
             >
               <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-                {store === 'GM Fashions Warehouse' ? 'Warehouse' : (store === 'Kootapalli' ? 'Koottappalli' : store)}
+                {displayLabel}
               </div>
               <div className={`text-base font-bold mt-0.5 ${qty > 0 ? 'text-slate-900' : 'text-slate-400'}`}>
                 {qty.toLocaleString()}
@@ -351,14 +365,16 @@ export function SalesViewTable({
                   <th className="px-3 py-3 text-left">Color</th>
                   <th className="px-3 py-3 text-left font-mono">Toon Label</th>
                   <th className="px-3 py-3 text-center">Size</th>
-                  <th className="px-3 py-3 text-right">Koottappalli</th>
-                  <th className="px-3 py-3 text-right">Karur</th>
-                  <th className="px-3 py-3 text-right">Salem</th>
-                  <th className="px-3 py-3 text-right">Namakkal</th>
-                  <th className="px-3 py-3 text-right">Kumbakonam</th>
-                  <th className="px-3 py-3 text-right">Thiruvannamalai</th>
-                  <th className="px-3 py-3 text-right">Mallur</th>
-                  <th className="px-3 py-3 text-right">GM Fashions WH</th>
+                  <th className="px-3 py-3 text-right" title="Koottappalli">KP</th>
+                  <th className="px-3 py-3 text-right" title="Karur">KR</th>
+                  <th className="px-3 py-3 text-right" title="Salem">SLM</th>
+                  <th className="px-3 py-3 text-right" title="Namakkal">NKL</th>
+                  <th className="px-3 py-3 text-right" title="Kumbakonam">KUM</th>
+                  <th className="px-3 py-3 text-right" title="Thiruvannamalai">TVM</th>
+                  <th className="px-3 py-3 text-right" title="Mallur">MLR</th>
+                  <th className="px-3 py-3 text-right" title="GM Fashions Warehouse">GMW</th>
+                  <th className="px-3 py-3 text-right" title="GM E-Shop">GM E-Shop</th>
+                  <th className="px-3 py-3 text-right" title="Wholesale Showroom">WR</th>
                   <th className="px-3.5 py-3 text-right font-extrabold bg-indigo-50/70 text-indigo-900 border-l border-indigo-100">
                     Total Sales
                   </th>
@@ -477,6 +493,24 @@ export function SalesViewTable({
                             <span className="text-slate-300">0</span>
                           )}
                         </td>
+                        <td className="px-3 py-2.5 text-right font-mono">
+                          {row.gmEShop > 0 ? (
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold border border-sky-200">
+                              {row.gmEShop}
+                            </span>
+                          ) : (
+                            <span className="text-slate-300">0</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono">
+                          {row.wholesaleShowroom > 0 ? (
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold border border-amber-200">
+                              {row.wholesaleShowroom}
+                            </span>
+                          ) : (
+                            <span className="text-slate-300">0</span>
+                          )}
+                        </td>
                         <td className="px-3.5 py-2.5 text-right font-mono font-extrabold text-emerald-800 bg-emerald-50/60 border-l border-emerald-100">
                           {row.totalSales}
                         </td>
@@ -485,7 +519,7 @@ export function SalesViewTable({
                   })
                 ) : (
                   <tr>
-                    <td colSpan={12} className="px-6 py-8 text-center text-slate-500">
+                    <td colSpan={14} className="px-6 py-8 text-center text-slate-500">
                       No sales records found for this query in the selected stores.
                     </td>
                   </tr>
@@ -506,6 +540,8 @@ export function SalesViewTable({
                     <td className="px-3 py-3 text-right font-mono">{matrixTotals.thiruvannamalai}</td>
                     <td className="px-3 py-3 text-right font-mono">{matrixTotals.mallur}</td>
                     <td className="px-3 py-3 text-right font-mono">{matrixTotals.gmFashionsWarehouse}</td>
+                    <td className="px-3 py-3 text-right font-mono">{matrixTotals.gmEShop}</td>
+                    <td className="px-3 py-3 text-right font-mono">{matrixTotals.wholesaleShowroom}</td>
                     <td className="px-3.5 py-3 text-right font-mono font-black text-indigo-900 bg-indigo-100/70 border-l border-indigo-200">
                       {matrixTotals.totalSales}
                     </td>

@@ -10,7 +10,7 @@ interface StoreCountsBoxesProps {
   onSelectStore?: (storeName: string) => void;
 }
 
-// The 8 allowed stores strictly matching user's ERP standard
+// All 10 allowed stores matching Wondersoft ERP standard
 const ALLOWED_STORE_DISPLAYS = new Set([
   'KOOTTAPPALLI',
   'KUMBAKONAM',
@@ -20,6 +20,8 @@ const ALLOWED_STORE_DISPLAYS = new Set([
   'TIRUVANNAMALAI',
   'KARUR',
   'GM FASHIONS WAREHOUSE',
+  'GM E-SHOP',
+  'WHOLESALE SHOWROOM',
 ]);
 
 const PREFERRED_ORDER = [
@@ -31,6 +33,8 @@ const PREFERRED_ORDER = [
   'TIRUVANNAMALAI',
   'KARUR',
   'GM FASHIONS WAREHOUSE',
+  'GM E-SHOP',
+  'WHOLESALE SHOWROOM',
 ];
 
 export function StoreCountsBoxes({
@@ -178,6 +182,24 @@ export function StoreCountsBoxes({
                       }`}
                     >
                       WH
+                    </span>
+                  )}
+                  {sc.storeName === 'GM E-SHOP' && (
+                    <span
+                      className={`text-[9px] px-1 py-0.2 rounded font-bold uppercase ${
+                        isZero ? 'bg-slate-200 text-slate-600' : 'bg-sky-100 text-sky-800'
+                      }`}
+                    >
+                      E-SHOP
+                    </span>
+                  )}
+                  {sc.storeName === 'WHOLESALE SHOWROOM' && (
+                    <span
+                      className={`text-[9px] px-1 py-0.2 rounded font-bold uppercase ${
+                        isZero ? 'bg-slate-200 text-slate-600' : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      WS
                     </span>
                   )}
                 </div>

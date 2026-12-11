@@ -137,7 +137,25 @@ export function tryMatchStoreName(rawStore: string): StoreName | null {
     return 'Thiruvannamalai';
   }
 
-  // 8. GM Fashions Warehouse - ONLY matched if explicitly containing warehouse / godown / central terms
+  // 8. GM E-Shop (check BEFORE GM Fashions Warehouse so "GM E-Shop" doesn't collide)
+  if (
+    norm.includes('eshop') ||
+    norm.includes('gmeshop') ||
+    norm.includes('online')
+  ) {
+    return 'GM E-Shop';
+  }
+
+  // 9. Wholesale Showroom / Wholesale Room (check BEFORE generic showroom/warehouse)
+  if (
+    norm.includes('wholesale') ||
+    norm.includes('wholesaleroom') ||
+    norm.includes('wholesaleshowroom')
+  ) {
+    return 'Wholesale Showroom';
+  }
+
+  // 10. GM Fashions Warehouse - ONLY matched if explicitly containing warehouse / godown / central terms
   // NEVER match apparel categories ('kidswear', 'menswear', 'nightwear') or tax terms ('centraltax', 'cgst')
   const isExcludedApparelOrTax =
     norm.includes('kidswear') ||
@@ -222,7 +240,7 @@ export function findHeaderRowIndexFromRows(rows: unknown[][]): number {
     ['mrp', 'price', 'rate', 'salerate', 'rsp'],
     ['stock', 'qty', 'quantity', 'closingstock', 'balqty', 'totalqty'],
     ['toon', 'style', 'styleno', 'itemcode', 'design'],
-    ['store', 'branch', 'outlet', 'location', 'salem', 'karur', 'mallur', 'namakkal', 'kumbakonam', 'kootapalli', 'koottappalli', 'koottapalli', 'koot', 'warehouse', 'thiruvannamalai']
+    ['store', 'branch', 'outlet', 'location', 'salem', 'karur', 'mallur', 'namakkal', 'kumbakonam', 'kootapalli', 'koottappalli', 'koottapalli', 'koot', 'warehouse', 'thiruvannamalai', 'eshop', 'gmeshop', 'wholesale', 'wholesaleshowroom', 'wholesaleroom']
   ];
 
   for (let r = 0; r <= maxSearch; r++) {
@@ -303,7 +321,7 @@ export function findHeaderRowIndex(worksheet: XLSX.WorkSheet): number {
       ['mrp', 'price', 'rate', 'salerate', 'rsp'],
       ['stock', 'qty', 'quantity', 'closingstock', 'balqty', 'totalqty'],
       ['toon', 'style', 'styleno', 'itemcode', 'design'],
-      ['store', 'branch', 'outlet', 'location', 'salem', 'karur', 'mallur', 'namakkal', 'kumbakonam', 'kootapalli', 'koottappalli', 'koottapalli', 'koot', 'warehouse', 'thiruvannamalai']
+      ['store', 'branch', 'outlet', 'location', 'salem', 'karur', 'mallur', 'namakkal', 'kumbakonam', 'kootapalli', 'koottappalli', 'koottapalli', 'koot', 'warehouse', 'thiruvannamalai', 'eshop', 'gmeshop', 'wholesale', 'wholesaleshowroom', 'wholesaleroom']
     ];
 
     let rowScore = 0;
@@ -351,6 +369,10 @@ export function formatStoreDisplayName(store: string): string {
   if (norm.includes('salem') || norm.includes('slm')) return 'SALEM';
   if (norm.includes('tiruvan') || norm.includes('thiruvan') || norm.includes('tvm') || norm.includes('thiruvanna')) return 'TIRUVANNAMALAI';
   if (norm.includes('karur') || norm.includes('krr')) return 'KARUR';
+  if (norm.includes('eshop') || norm.includes('gmeshop') || norm.includes('online')) return 'GM E-SHOP';
+  if (norm.includes('wholesale') || norm.includes('wholesaleroom') || norm.includes('wholesaleshowroom')) {
+    return 'WHOLESALE SHOWROOM';
+  }
   if (
     norm.includes('ware') ||
     norm === 'wh' ||
@@ -433,6 +455,12 @@ export function findStoreColumnsInRow(
       checkedKeys.add(norm);
     } else if (norm.includes('karur') || norm.includes('krr')) {
       storeEntries.push({ store: 'Karur', displayName: 'KARUR', qty: cleanNumber(val, 0) });
+      checkedKeys.add(norm);
+    } else if (norm.includes('eshop') || norm.includes('gmeshop') || norm.includes('online')) {
+      storeEntries.push({ store: 'GM E-Shop', displayName: 'GM E-SHOP', qty: cleanNumber(val, 0) });
+      checkedKeys.add(norm);
+    } else if (norm.includes('wholesale') || norm.includes('wholesaleroom') || norm.includes('wholesaleshowroom')) {
+      storeEntries.push({ store: 'Wholesale Showroom', displayName: 'WHOLESALE SHOWROOM', qty: cleanNumber(val, 0) });
       checkedKeys.add(norm);
     } else if (
       norm.includes('ware') ||
@@ -932,6 +960,12 @@ function buildStockColumnLayout(headers: string[]): StockColumnLayout {
       seenStoreNorms.add(norm);
     } else if (norm.includes('karur') || norm.includes('krr')) {
       wideStores.push({ colIndex: idx, store: 'Karur', displayName: 'KARUR' });
+      seenStoreNorms.add(norm);
+    } else if (norm.includes('eshop') || norm.includes('gmeshop') || norm.includes('online')) {
+      wideStores.push({ colIndex: idx, store: 'GM E-Shop', displayName: 'GM E-SHOP' });
+      seenStoreNorms.add(norm);
+    } else if (norm.includes('wholesale') || norm.includes('wholesaleroom') || norm.includes('wholesaleshowroom')) {
+      wideStores.push({ colIndex: idx, store: 'Wholesale Showroom', displayName: 'WHOLESALE SHOWROOM' });
       seenStoreNorms.add(norm);
     } else if (
       norm.includes('ware') ||
@@ -1572,6 +1606,8 @@ export function generateToonLabelMatrix(
         thiruvannamalai: 0,
         mallur: 0,
         gmFashionsWarehouse: 0,
+        gmEShop: 0,
+        wholesaleShowroom: 0,
         sizeTotal: 0,
       };
       matrixMap.set(key, row);
@@ -1603,6 +1639,12 @@ export function generateToonLabelMatrix(
       case 'GM Fashions Warehouse':
         row.gmFashionsWarehouse += qty;
         break;
+      case 'GM E-Shop':
+        row.gmEShop += qty;
+        break;
+      case 'Wholesale Showroom':
+        row.wholesaleShowroom += qty;
+        break;
       default:
         break;
     }
@@ -1615,7 +1657,9 @@ export function generateToonLabelMatrix(
       row.kumbakonam +
       row.thiruvannamalai +
       row.mallur +
-      row.gmFashionsWarehouse;
+      row.gmFashionsWarehouse +
+      row.gmEShop +
+      row.wholesaleShowroom;
   }
 
   const rows = Array.from(matrixMap.values());
@@ -1667,40 +1711,46 @@ export function exportToonLabelExcel(
     'Color': groupStartIndices.has(idx) ? row.colour : '',
     'Toon Label': groupStartIndices.has(idx) ? row.toonLabel : '',
     'Size': row.size,
-    'Kootapalli': row.kootapalli,
-    'Karur': row.karur,
-    'Salem': row.salem,
-    'Namakkal': row.namakkal,
-    'Kumbakonam': row.kumbakonam,
-    'Thiruvannamalai': row.thiruvannamalai,
-    'Mallur': row.mallur,
-    'GM Fashions Warehouse': row.gmFashionsWarehouse,
+    'KP': row.kootapalli,
+    'KR': row.karur,
+    'SLM': row.salem,
+    'NKL': row.namakkal,
+    'KUM': row.kumbakonam,
+    'TVM': row.thiruvannamalai,
+    'MLR': row.mallur,
+    'GMW': row.gmFashionsWarehouse,
+    'GM E-Shop': row.gmEShop,
+    'WR': row.wholesaleShowroom,
     'Size Total': row.sizeTotal,
   }));
 
   if (exportData.length > 0) {
     const totals = exportData.reduce(
       (acc, r) => {
-        acc.Kootapalli += r.Kootapalli;
-        acc.Karur += r.Karur;
-        acc.Salem += r.Salem;
-        acc.Namakkal += r.Namakkal;
-        acc.Kumbakonam += r.Kumbakonam;
-        acc.Thiruvannamalai += r.Thiruvannamalai;
-        acc.Mallur += r.Mallur;
-        acc.Warehouse += r['GM Fashions Warehouse'];
+        acc.KP += r.KP;
+        acc.KR += r.KR;
+        acc.SLM += r.SLM;
+        acc.NKL += r.NKL;
+        acc.KUM += r.KUM;
+        acc.TVM += r.TVM;
+        acc.MLR += r.MLR;
+        acc.GMW += r.GMW;
+        acc.GmEShop += r['GM E-Shop'];
+        acc.WR += r.WR;
         acc.SizeTotal += r['Size Total'];
         return acc;
       },
       {
-        Kootapalli: 0,
-        Karur: 0,
-        Salem: 0,
-        Namakkal: 0,
-        Kumbakonam: 0,
-        Thiruvannamalai: 0,
-        Mallur: 0,
-        Warehouse: 0,
+        KP: 0,
+        KR: 0,
+        SLM: 0,
+        NKL: 0,
+        KUM: 0,
+        TVM: 0,
+        MLR: 0,
+        GMW: 0,
+        GmEShop: 0,
+        WR: 0,
         SizeTotal: 0,
       }
     );
@@ -1709,14 +1759,16 @@ export function exportToonLabelExcel(
       'Color': 'TOTAL',
       'Toon Label': '-',
       'Size': '-',
-      'Kootapalli': totals.Kootapalli,
-      'Karur': totals.Karur,
-      'Salem': totals.Salem,
-      'Namakkal': totals.Namakkal,
-      'Kumbakonam': totals.Kumbakonam,
-      'Thiruvannamalai': totals.Thiruvannamalai,
-      'Mallur': totals.Mallur,
-      'GM Fashions Warehouse': totals.Warehouse,
+      'KP': totals.KP,
+      'KR': totals.KR,
+      'SLM': totals.SLM,
+      'NKL': totals.NKL,
+      'KUM': totals.KUM,
+      'TVM': totals.TVM,
+      'MLR': totals.MLR,
+      'GMW': totals.GMW,
+      'GM E-Shop': totals.GmEShop,
+      'WR': totals.WR,
       'Size Total': totals.SizeTotal,
     });
   }
@@ -1725,14 +1777,16 @@ export function exportToonLabelExcel(
     'Color',
     'Toon Label',
     'Size',
-    'Kootapalli',
-    'Karur',
-    'Salem',
-    'Namakkal',
-    'Kumbakonam',
-    'Thiruvannamalai',
-    'Mallur',
-    'GM Fashions Warehouse',
+    'KP',
+    'KR',
+    'SLM',
+    'NKL',
+    'KUM',
+    'TVM',
+    'MLR',
+    'GMW',
+    'GM E-Shop',
+    'WR',
     'Size Total',
   ];
 
@@ -1781,6 +1835,8 @@ const MATRIX_STORE_ORDER: MatrixStoreKey[] = [
   'thiruvannamalai',
   'mallur',
   'gmFashionsWarehouse',
+  'gmEShop',
+  'wholesaleShowroom',
 ];
 
 function formatRowTransferSummary(row: ShuffledMatrixRow): string {
@@ -1838,14 +1894,16 @@ export function exportShuffledMatrixExcel(
     'Color',
     'Toon Label',
     'Size',
-    'Kootapalli',
-    'Karur',
-    'Salem',
-    'Namakkal',
-    'Kumbakonam',
-    'Thiruvannamalai',
-    'Mallur',
-    'GM Fashions Warehouse',
+    'KP',
+    'KR',
+    'SLM',
+    'NKL',
+    'KUM',
+    'TVM',
+    'MLR',
+    'GMW',
+    'GM E-Shop',
+    'WR',
     'Size Total',
     'Transfer Movements',
   ];
@@ -1854,41 +1912,47 @@ export function exportShuffledMatrixExcel(
     'Color': groupStartIndices.has(idx) ? row.colour : '',
     'Toon Label': groupStartIndices.has(idx) ? row.toonLabel : '',
     'Size': row.size,
-    'Kootapalli': formatShuffledCellForExcel(row.cellInfo.kootapalli),
-    'Karur': formatShuffledCellForExcel(row.cellInfo.karur),
-    'Salem': formatShuffledCellForExcel(row.cellInfo.salem),
-    'Namakkal': formatShuffledCellForExcel(row.cellInfo.namakkal),
-    'Kumbakonam': formatShuffledCellForExcel(row.cellInfo.kumbakonam),
-    'Thiruvannamalai': formatShuffledCellForExcel(row.cellInfo.thiruvannamalai),
-    'Mallur': formatShuffledCellForExcel(row.cellInfo.mallur),
-    'GM Fashions Warehouse': formatShuffledCellForExcel(row.cellInfo.gmFashionsWarehouse),
+    'KP': formatShuffledCellForExcel(row.cellInfo.kootapalli),
+    'KR': formatShuffledCellForExcel(row.cellInfo.karur),
+    'SLM': formatShuffledCellForExcel(row.cellInfo.salem),
+    'NKL': formatShuffledCellForExcel(row.cellInfo.namakkal),
+    'KUM': formatShuffledCellForExcel(row.cellInfo.kumbakonam),
+    'TVM': formatShuffledCellForExcel(row.cellInfo.thiruvannamalai),
+    'MLR': formatShuffledCellForExcel(row.cellInfo.mallur),
+    'GMW': formatShuffledCellForExcel(row.cellInfo.gmFashionsWarehouse),
+    'GM E-Shop': formatShuffledCellForExcel(row.cellInfo.gmEShop),
+    'WR': formatShuffledCellForExcel(row.cellInfo.wholesaleShowroom),
     'Size Total': row.sizeTotal,
     'Transfer Movements': formatRowTransferSummary(row),
   }));
 
   const totals = shuffledRows.reduce(
     (acc, r) => {
-      acc.Kootapalli += r.kootapalli;
-      acc.Karur += r.karur;
-      acc.Salem += r.salem;
-      acc.Namakkal += r.namakkal;
-      acc.Kumbakonam += r.kumbakonam;
-      acc.Thiruvannamalai += r.thiruvannamalai;
-      acc.Mallur += r.mallur;
-      acc.Warehouse += r.gmFashionsWarehouse;
+      acc.KP += r.kootapalli;
+      acc.KR += r.karur;
+      acc.SLM += r.salem;
+      acc.NKL += r.namakkal;
+      acc.KUM += r.kumbakonam;
+      acc.TVM += r.thiruvannamalai;
+      acc.MLR += r.mallur;
+      acc.GMW += r.gmFashionsWarehouse;
+      acc.GmEShop += r.gmEShop;
+      acc.WR += r.wholesaleShowroom;
       acc.SizeTotal += r.sizeTotal;
       acc.MovedUnits += r.totalRedirectedInRow;
       return acc;
     },
     {
-      Kootapalli: 0,
-      Karur: 0,
-      Salem: 0,
-      Namakkal: 0,
-      Kumbakonam: 0,
-      Thiruvannamalai: 0,
-      Mallur: 0,
-      Warehouse: 0,
+      KP: 0,
+      KR: 0,
+      SLM: 0,
+      NKL: 0,
+      KUM: 0,
+      TVM: 0,
+      MLR: 0,
+      GMW: 0,
+      GmEShop: 0,
+      WR: 0,
       SizeTotal: 0,
       MovedUnits: 0,
     }
@@ -1899,14 +1963,16 @@ export function exportShuffledMatrixExcel(
       'Color': 'SHUFFLED TOTAL',
       'Toon Label': '-',
       'Size': '-',
-      'Kootapalli': totals.Kootapalli,
-      'Karur': totals.Karur,
-      'Salem': totals.Salem,
-      'Namakkal': totals.Namakkal,
-      'Kumbakonam': totals.Kumbakonam,
-      'Thiruvannamalai': totals.Thiruvannamalai,
-      'Mallur': totals.Mallur,
-      'GM Fashions Warehouse': totals.Warehouse,
+      'KP': totals.KP,
+      'KR': totals.KR,
+      'SLM': totals.SLM,
+      'NKL': totals.NKL,
+      'KUM': totals.KUM,
+      'TVM': totals.TVM,
+      'MLR': totals.MLR,
+      'GMW': totals.GMW,
+      'GM E-Shop': totals.GmEShop,
+      'WR': totals.WR,
       'Size Total': totals.SizeTotal,
       'Transfer Movements': `${totals.MovedUnits} units moved`,
     });
@@ -1921,14 +1987,16 @@ export function exportShuffledMatrixExcel(
     'Color',
     'Toon Label',
     'Size',
-    'Kootapalli',
-    'Karur',
-    'Salem',
-    'Namakkal',
-    'Kumbakonam',
-    'Thiruvannamalai',
-    'Mallur',
-    'GM Fashions Warehouse',
+    'KP',
+    'KR',
+    'SLM',
+    'NKL',
+    'KUM',
+    'TVM',
+    'MLR',
+    'GMW',
+    'GM E-Shop',
+    'WR',
     'Size Total',
   ];
 
@@ -1936,14 +2004,16 @@ export function exportShuffledMatrixExcel(
     'Color': groupStartIndices.has(idx) ? row.colour : '',
     'Toon Label': groupStartIndices.has(idx) ? row.toonLabel : '',
     'Size': row.size,
-    'Kootapalli': row.kootapalli,
-    'Karur': row.karur,
-    'Salem': row.salem,
-    'Namakkal': row.namakkal,
-    'Kumbakonam': row.kumbakonam,
-    'Thiruvannamalai': row.thiruvannamalai,
-    'Mallur': row.mallur,
-    'GM Fashions Warehouse': row.gmFashionsWarehouse,
+    'KP': row.kootapalli,
+    'KR': row.karur,
+    'SLM': row.salem,
+    'NKL': row.namakkal,
+    'KUM': row.kumbakonam,
+    'TVM': row.thiruvannamalai,
+    'MLR': row.mallur,
+    'GMW': row.gmFashionsWarehouse,
+    'GM E-Shop': row.gmEShop,
+    'WR': row.wholesaleShowroom,
     'Size Total': row.sizeTotal,
   }));
 
@@ -1952,14 +2022,16 @@ export function exportShuffledMatrixExcel(
       'Color': 'PREDICTED TOTAL',
       'Toon Label': '-',
       'Size': '-',
-      'Kootapalli': totals.Kootapalli,
-      'Karur': totals.Karur,
-      'Salem': totals.Salem,
-      'Namakkal': totals.Namakkal,
-      'Kumbakonam': totals.Kumbakonam,
-      'Thiruvannamalai': totals.Thiruvannamalai,
-      'Mallur': totals.Mallur,
-      'GM Fashions Warehouse': totals.Warehouse,
+      'KP': totals.KP,
+      'KR': totals.KR,
+      'SLM': totals.SLM,
+      'NKL': totals.NKL,
+      'KUM': totals.KUM,
+      'TVM': totals.TVM,
+      'MLR': totals.MLR,
+      'GMW': totals.GMW,
+      'GM E-Shop': totals.GmEShop,
+      'WR': totals.WR,
       'Size Total': totals.SizeTotal,
     });
   }
