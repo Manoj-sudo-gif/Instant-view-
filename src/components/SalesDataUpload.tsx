@@ -33,15 +33,11 @@ export function SalesDataUpload({
   const [parseProgress, setParseProgress] = useState<ParseProgress | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Server-verified upload session state (token held strictly in React memory)
-  const [unlockToken, setUnlockToken] = useState<string | null>(null);
-  const isUnlocked = unlockToken !== null;
+  // Simple server-verified unlock state (password is never stored in frontend code)
+  const [isUnlocked, setIsUnlocked] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [modalMode, setModalMode] = useState<'verify' | 'setup'>('verify');
-  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [isSubmittingPassword, setIsSubmittingPassword] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
-  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
   const [showPasswordText, setShowPasswordText] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const pendingFileRef = useRef<File | null>(null);
@@ -52,18 +48,12 @@ export function SalesDataUpload({
   // Re-lock Sales Report upload whenever Clear Session in the header clears sales data
   useEffect(() => {
     if (prevFileInfoRef.current && !fileInfo) {
-      if (unlockToken) {
-        void fetch('/api/sales-upload/logout', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${unlockToken}` },
-        }).catch(() => {});
-      }
-      setUnlockToken(null);
+      setIsUnlocked(false);
       pendingFileRef.current = null;
       setShowPasswordModal(false);
     }
     prevFileInfoRef.current = fileInfo;
-  }, [fileInfo, unlockToken]);
+  }, [fileInfo]);
 
   useEffect(() => {
     if (showPasswordModal) {
@@ -86,47 +76,23 @@ export function SalesDataUpload({
   const closePasswordModal = () => {
     setShowPasswordModal(false);
     setPasswordInput('');
-    setConfirmPasswordInput('');
     setShowPasswordText(false);
     setPasswordError(null);
     pendingFileRef.current = null;
   };
 
-  const openPasswordModal = async (droppedFile?: File) => {
+  const openPasswordModal = (droppedFile?: File) => {
     pendingFileRef.current = droppedFile || null;
     setPasswordInput('');
-    setConfirmPasswordInput('');
     setShowPasswordText(false);
     setPasswordError(null);
     setShowPasswordModal(true);
-    setIsCheckingStatus(true);
-
-    try {
-      const response = await fetch('/api/sales-upload/status', {
-        cache: 'no-store',
-        headers: { Accept: 'application/json' },
-      });
-      const contentType = response.headers.get('content-type') || '';
-      if (!response.ok || !contentType.includes('application/json')) {
-        throw new Error('Could not reach password verification service.');
-      }
-      const data = await response.json();
-      setModalMode(data.configured ? 'verify' : 'setup');
-    } catch (err: unknown) {
-      setModalMode('verify');
-      setPasswordError(
-        err instanceof Error ? err.message : 'Unable to connect to the server.'
-      );
-    } finally {
-      setIsCheckingStatus(false);
-      setTimeout(() => passwordInputRef.current?.focus(), 30);
-    }
   };
 
   const requestUploadAccess = (droppedFile?: File) => {
     if (isProcessing) return;
     if (!isUnlocked) {
-      void openPasswordModal(droppedFile);
+      openPasswordModal(droppedFile);
       return;
     }
     if (droppedFile) {
@@ -138,34 +104,24 @@ export function SalesDataUpload({
 
   const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (isSubmittingPassword || isCheckingStatus) return;
+    if (isSubmittingPassword) return;
 
-    setPasswordError(null);
-
-    if (modalMode === 'setup') {
-      if (passwordInput.trim().length < 6) {
-        setPasswordError('Password must be at least 6 characters.');
-        return;
-      }
-      if (passwordInput !== confirmPasswordInput) {
-        setPasswordError('Passwords do not match.');
-        return;
-      }
+    const trimmed = passwordInput.trim();
+    if (!trimmed) {
+      setPasswordError('Please enter the password.');
+      return;
     }
 
+    setPasswordError(null);
     setIsSubmittingPassword(true);
     try {
-      const endpoint =
-        modalMode === 'setup'
-          ? '/api/sales-upload/setup'
-          : '/api/sales-upload/verify';
-      const response = await fetch(endpoint, {
+      const response = await fetch('/api/sales-upload/verify', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ password: passwordInput }),
+        body: JSON.stringify({ password: trimmed }),
       });
 
       const contentType = response.headers.get('content-type') || '';
@@ -173,32 +129,20 @@ export function SalesDataUpload({
         ? await response.json().catch(() => ({}))
         : {};
 
-      if (!response.ok) {
-        if (data.needsSetup) {
-          setModalMode('setup');
-          setConfirmPasswordInput('');
-        }
+      if (!response.ok || !data.ok) {
         setPasswordError(
           data.error ||
-            `Password service error (HTTP ${response.status}). Please refresh and try again.`
+            `Could not verify password (HTTP ${response.status}). Please refresh and try again.`
         );
         passwordInputRef.current?.select();
         return;
       }
 
-      if (typeof data.token !== 'string' || !data.token) {
-        setPasswordError(
-          'Unexpected response from server. Please refresh and try again.'
-        );
-        return;
-      }
-
       const queuedFile = pendingFileRef.current;
       pendingFileRef.current = null;
-      setUnlockToken(data.token);
+      setIsUnlocked(true);
       setShowPasswordModal(false);
       setPasswordInput('');
-      setConfirmPasswordInput('');
       setShowPasswordText(false);
       setPasswordError(null);
 
@@ -215,13 +159,7 @@ export function SalesDataUpload({
   };
 
   const handleResetClick = () => {
-    if (unlockToken) {
-      void fetch('/api/sales-upload/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${unlockToken}` },
-      }).catch(() => {});
-    }
-    setUnlockToken(null);
+    setIsUnlocked(false);
     pendingFileRef.current = null;
     onReset();
   };
@@ -534,147 +472,90 @@ export function SalesDataUpload({
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  {modalMode === 'setup'
-                    ? 'Set Sales Report Password'
-                    : 'Sales Report Password'}
+                  Sales Report Password
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {isCheckingStatus
-                    ? 'Checking server status...'
-                    : modalMode === 'setup'
-                    ? 'First-time setup: create a password stored only on the server.'
-                    : 'Verified on the server to unlock file upload.'}
+                  Enter the password to unlock file upload.
                 </p>
               </div>
             </div>
 
-            {isCheckingStatus ? (
-              <div className="py-6 flex items-center justify-center gap-2 text-xs font-medium text-slate-500">
-                <RotateCw className="w-4 h-4 animate-spin text-indigo-600" />
-                <span>Connecting to server...</span>
-              </div>
-            ) : (
-              <form onSubmit={handlePasswordSubmit} className="space-y-4">
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="sales-upload-password-input"
-                      className="block text-xs font-semibold text-slate-700"
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="sales-upload-password-input"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      ref={passwordInputRef}
+                      id="sales-upload-password-input"
+                      type={showPasswordText ? 'text' : 'password'}
+                      value={passwordInput}
+                      disabled={isSubmittingPassword}
+                      onChange={(e) => {
+                        setPasswordInput(e.target.value);
+                        if (passwordError) setPasswordError(null);
+                      }}
+                      placeholder="Enter password"
+                      autoComplete="off"
+                      className={`w-full rounded-lg border px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-all disabled:bg-slate-50 ${
+                        passwordError
+                          ? 'border-rose-400 focus:ring-rose-500 bg-rose-50/40'
+                          : 'border-slate-300 focus:ring-indigo-500 focus:border-indigo-500 bg-white'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswordText((prev) => !prev)}
+                      aria-label={showPasswordText ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                     >
-                      {modalMode === 'setup' ? 'New Password' : 'Password'}
-                    </label>
-                    <div className="relative">
-                      <input
-                        ref={passwordInputRef}
-                        id="sales-upload-password-input"
-                        type={showPasswordText ? 'text' : 'password'}
-                        value={passwordInput}
-                        disabled={isSubmittingPassword}
-                        onChange={(e) => {
-                          setPasswordInput(e.target.value);
-                          if (passwordError) setPasswordError(null);
-                        }}
-                        placeholder={
-                          modalMode === 'setup'
-                            ? 'Enter new password (min 6 chars)'
-                            : 'Enter password'
-                        }
-                        autoComplete="off"
-                        className={`w-full rounded-lg border px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-all disabled:bg-slate-50 ${
-                          passwordError
-                            ? 'border-rose-400 focus:ring-rose-500 bg-rose-50/40'
-                            : 'border-slate-300 focus:ring-indigo-500 focus:border-indigo-500 bg-white'
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPasswordText((prev) => !prev)}
-                        aria-label={showPasswordText ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
-                      >
-                        {showPasswordText ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
+                      {showPasswordText ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
-
-                  {modalMode === 'setup' && (
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="sales-upload-confirm-password-input"
-                        className="block text-xs font-semibold text-slate-700"
-                      >
-                        Confirm Password
-                      </label>
-                      <input
-                        id="sales-upload-confirm-password-input"
-                        type={showPasswordText ? 'text' : 'password'}
-                        value={confirmPasswordInput}
-                        disabled={isSubmittingPassword}
-                        onChange={(e) => {
-                          setConfirmPasswordInput(e.target.value);
-                          if (passwordError) setPasswordError(null);
-                        }}
-                        placeholder="Re-enter password"
-                        autoComplete="off"
-                        className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-all disabled:bg-slate-50 ${
-                          passwordError
-                            ? 'border-rose-400 focus:ring-rose-500 bg-rose-50/40'
-                            : 'border-slate-300 focus:ring-indigo-500 focus:border-indigo-500 bg-white'
-                        }`}
-                      />
-                    </div>
-                  )}
-
-                  {passwordError && (
-                    <p
-                      id="sales-password-error-msg"
-                      className="flex items-center gap-1.5 text-xs font-medium text-rose-600 pt-0.5"
-                    >
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                      <span>{passwordError}</span>
-                    </p>
-                  )}
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={closePasswordModal}
-                    disabled={isSubmittingPassword}
-                    className="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                {passwordError && (
+                  <p
+                    id="sales-password-error-msg"
+                    className="flex items-center gap-1.5 text-xs font-medium text-rose-600 pt-0.5"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    id="sales-password-submit-btn"
-                    disabled={
-                      isSubmittingPassword ||
-                      !passwordInput ||
-                      (modalMode === 'setup' && !confirmPasswordInput)
-                    }
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
-                  >
-                    {isSubmittingPassword && (
-                      <RotateCw className="w-3.5 h-3.5 animate-spin" />
-                    )}
-                    <span>
-                      {modalMode === 'setup'
-                        ? isSubmittingPassword
-                          ? 'Saving...'
-                          : 'Set Password & Unlock'
-                        : isSubmittingPassword
-                        ? 'Checking...'
-                        : 'Unlock & Upload'}
-                    </span>
-                  </button>
-                </div>
-              </form>
-            )}
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{passwordError}</span>
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={closePasswordModal}
+                  disabled={isSubmittingPassword}
+                  className="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  id="sales-password-submit-btn"
+                  disabled={isSubmittingPassword || !passwordInput}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                >
+                  {isSubmittingPassword && (
+                    <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                  )}
+                  <span>{isSubmittingPassword ? 'Checking...' : 'Unlock & Upload'}</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
