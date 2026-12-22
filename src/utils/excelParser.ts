@@ -233,6 +233,7 @@ export function findHeaderRowIndexFromRows(rows: unknown[][]): number {
     ['ean', 'barcode', 'upc', 'gtin', 'sku', 'bcode'],
     ['productgroup', 'productgrp', 'prodgroup', 'producttype', 'group', 'category'],
     ['department', 'dept', 'itemname', 'productname', 'description'],
+    ['gender', 'sex'],
     ['class', 'subclass', 'brand'],
     ['color', 'colour', 'shade'],
     ['size', 'itemsize'],
@@ -418,6 +419,8 @@ export function findStoreColumnsInRow(
       norm.includes('toon') ||
       norm.includes('style') ||
       norm.includes('image') ||
+      norm.includes('gender') ||
+      norm === 'sex' ||
       norm === 'total' ||
       norm === 'totalqty' ||
       norm === 'totalstock' ||
@@ -576,17 +579,31 @@ export function mapWondersoftRow(
       'Apparel'
   ).trim();
 
-  // 2. Product Name (from Wondersoft: Department)
+  // 2. Product Name (from Wondersoft: Product Name / Item Name - Department removed as requested)
   const productName = String(
-    lookup['department'] ||
-      lookup['dept'] ||
-      lookup['productname'] ||
+    lookup['productname'] ||
       lookup['itemname'] ||
+      lookup['productdescription'] ||
       lookup['itemdescription'] ||
+      lookup['productdesc'] ||
+      lookup['itemdesc'] ||
       lookup['description'] ||
       lookup['desc'] ||
       lookup['product'] ||
+      lookup['item'] ||
       'Fashion Wear'
+  ).trim();
+
+  // 2b. Gender (from Wondersoft: Gender)
+  const gender = String(
+    lookup['gender'] ||
+      lookup['itemgender'] ||
+      lookup['sex'] ||
+      lookup['gendertype'] ||
+      lookup['gendercategory'] ||
+      lookup['targetgender'] ||
+      lookup['gendername'] ||
+      ''
   ).trim();
 
   // 3. Brand (from Wondersoft: Class)
@@ -753,6 +770,7 @@ export function mapWondersoftRow(
       id: `item-${index}-${subIdx}-${ean || Math.random().toString(36).slice(2, 8)}`,
       department,
       productName,
+      gender,
       brand,
       colour,
       size,
@@ -827,6 +845,7 @@ export function mapWondersoftRow(
       id: `item-${index}-${ean || Math.random().toString(36).slice(2, 8)}`,
       department,
       productName,
+      gender,
       brand,
       colour,
       size,
@@ -844,6 +863,7 @@ export function mapWondersoftRow(
 interface StockColumnLayout {
   deptIdx: number;
   prodIdx: number;
+  genderIdx: number;
   brandIdx: number;
   colourIdx: number;
   sizeIdx: number;
@@ -923,6 +943,8 @@ function buildStockColumnLayout(headers: string[]): StockColumnLayout {
       norm.includes('toon') ||
       norm.includes('style') ||
       norm.includes('image') ||
+      norm.includes('gender') ||
+      norm === 'sex' ||
       norm === 'total' ||
       norm === 'totalqty' ||
       norm === 'totalstock' ||
@@ -981,7 +1003,8 @@ function buildStockColumnLayout(headers: string[]): StockColumnLayout {
 
   return {
     deptIdx: findFirst(['productgroup', 'productgrp', 'prodgroup', 'group', 'producttype', 'category', 'pg']),
-    prodIdx: findFirst(['department', 'dept', 'productname', 'itemname', 'itemdescription', 'description', 'desc', 'product']),
+    prodIdx: findFirst(['productname', 'itemname', 'productdescription', 'itemdescription', 'productdesc', 'itemdesc', 'description', 'desc', 'product', 'item']),
+    genderIdx: findFirst(['gender', 'itemgender', 'sex', 'gendertype', 'gendercategory', 'targetgender', 'gendername']),
     brandIdx: findFirst(['class', 'brand', 'brandname', 'subclass', 'categoryclass']),
     colourIdx: findFirst(['color', 'colour', 'shade', 'colorname', 'colourname']),
     sizeIdx: findFirst(['size', 'itemsize', 'sizedesc']),
@@ -1027,6 +1050,7 @@ function mapStockArrayRow(
 
   const department = strAt(layout.deptIdx, 'Apparel');
   const productName = strAt(layout.prodIdx, 'Fashion Wear');
+  const gender = strAt(layout.genderIdx, '');
   const brand = strAt(layout.brandIdx, 'GM Fashions');
   const colour = strAt(layout.colourIdx, 'Standard');
   const size = strAt(layout.sizeIdx, 'Free');
@@ -1087,6 +1111,7 @@ function mapStockArrayRow(
           id: `item-${index}-${sIdx}-${ean || index}`,
           department,
           productName,
+          gender,
           brand,
           colour,
           size,
@@ -1106,6 +1131,7 @@ function mapStockArrayRow(
         id: `item-${index}-0-${ean || index}`,
         department,
         productName,
+        gender,
         brand,
         colour,
         size,
@@ -1148,6 +1174,7 @@ function mapStockArrayRow(
     id: `item-${index}-${ean || index}`,
     department,
     productName,
+    gender,
     brand,
     colour,
     size,
@@ -2114,7 +2141,8 @@ export function exportEanExcel(
 
     return {
       'Product Type': item.department,
-      'Department': item.productName,
+      'Product Name': item.productName,
+      'Gender': item.gender || '—',
       'Class': item.brand,
       'Color': item.colour,
       'Size': item.size,
@@ -2130,7 +2158,8 @@ export function exportEanExcel(
 
   const headers = [
     'Product Type',
-    'Department',
+    'Product Name',
+    'Gender',
     'Class',
     'Color',
     'Size',
@@ -2145,8 +2174,8 @@ export function exportEanExcel(
 
   const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
   worksheet['!cols'] = calculateColumnWidths(headers, exportData);
-  // Column index 10 is 'Total Stock Unit' which gets highlighted
-  styleDetailedWorksheet(worksheet, headers, exportData.length, 'stock', 10);
+  // Column index 11 is 'Total Stock Unit' which gets highlighted
+  styleDetailedWorksheet(worksheet, headers, exportData.length, 'stock', 11);
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Inventory Stock Details');

@@ -13,6 +13,7 @@ import { DataUpload } from './components/DataUpload';
 import { SearchSection } from './components/SearchSection';
 import { RoughViewTable } from './components/RoughViewTable';
 import { ReportView } from './components/ReportView';
+import { DailySmile } from './components/DailySmile';
 import {
   filterInventory,
   exportToonLabelExcel,
@@ -367,13 +368,23 @@ export default function App() {
             <span>Inventory &amp; Reporting Suite</span>
           </div>
           <div
-            id="footer-made-by"
+            id="footer-rights-reserved"
             className="flex items-center gap-1.5 font-medium text-slate-600"
           >
-            <span>Made By Two Fellows😎</span>
+            <span>&copy; {new Date().getFullYear()} All Rights Reserved by Two Fellows</span>
           </div>
         </div>
       </footer>
+      {/* Daily Smile Popup (shows only when opening Stock Report or Sales Report, once per IST day each) */}
+      <DailySmile
+        portal={
+          currentView === 'instant'
+            ? 'stock'
+            : currentView === 'report'
+            ? 'sales'
+            : null
+        }
+      />
     </div>
   );
 }

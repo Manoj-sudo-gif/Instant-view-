@@ -19,80 +19,79 @@ export function Header({
   return (
     <header
       id="app-header"
-      className="sticky top-0 z-40 h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between"
+      className="sticky top-0 z-40 h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center"
     >
-      <div className="w-full flex items-center justify-between">
-        {/* Brand Logo & Title with Sleek Interface underline styling */}
-        <div className="flex items-center gap-6 sm:gap-8">
+      <div className="w-full flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-4">
+        {/* Left: Primary View Switcher Navigation */}
+        <nav id="primary-navigation" className="flex items-center gap-1 justify-self-start">
+          <button
+            type="button"
+            id="nav-stock-report-btn"
+            onClick={() => onSelectView('instant')}
+            className={`px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              currentView === 'instant'
+                ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100'
+                : 'text-slate-500 hover:bg-slate-50 font-medium'
+            }`}
+          >
+            <span>Stock Report</span>
+            {fileInfo && (
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            id="nav-sales-report-btn"
+            onClick={() => onSelectView('report')}
+            className={`px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              currentView === 'report'
+                ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100'
+                : 'text-slate-500 hover:bg-slate-50 font-medium'
+            }`}
+          >
+            <span>Sales Report</span>
+            {salesFileInfo && (
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            )}
+          </button>
+        </nav>
+
+        {/* Center: Brand Logo & Title */}
+        <div className="justify-self-center flex items-center">
           <button
             type="button"
             id="brand-logo-container"
             onClick={() => onSelectView('home')}
-            className="flex items-center gap-2.5 cursor-pointer text-left group"
+            className="flex items-center justify-center cursor-pointer text-center group whitespace-nowrap"
           >
-            <span className="text-xl font-bold tracking-tight text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4 group-hover:text-indigo-800 transition-colors">
+            <span className="text-base sm:text-xl font-bold tracking-tight text-indigo-700 underline decoration-indigo-300 decoration-2 underline-offset-4 group-hover:text-indigo-800 transition-colors">
               INSTANT VIEW
             </span>
           </button>
-
-          {/* Primary View Switcher Navigation matching Sleek Interface buttons */}
-          <nav id="primary-navigation" className="flex items-center gap-1">
-            <button
-              type="button"
-              id="nav-stock-report-btn"
-              onClick={() => onSelectView('instant')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-sm transition-all cursor-pointer flex items-center gap-1.5 ${
-                currentView === 'instant'
-                  ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100'
-                  : 'text-slate-500 hover:bg-slate-50 font-medium'
-              }`}
-            >
-              <span>Stock Report</span>
-              {fileInfo && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              id="nav-sales-report-btn"
-              onClick={() => onSelectView('report')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-sm transition-all cursor-pointer flex items-center gap-1.5 ${
-                currentView === 'report'
-                  ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100'
-                  : 'text-slate-500 hover:bg-slate-50 font-medium'
-              }`}
-            >
-              <span>Sales Report</span>
-              {salesFileInfo && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              )}
-            </button>
-          </nav>
         </div>
 
-        {/* Right side: File Status and Admin Panel avatar matching Sleek Interface */}
-        <div className="flex items-center gap-3">
-          {/* Active loaded badge for Stock or Sales */}
+        {/* Right: File Status, Clear Session & Made By Two Fellows branding */}
+        <div className="flex items-center justify-end gap-2 sm:gap-3 justify-self-end min-w-0">
           {(fileInfo || salesFileInfo) && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               {currentView === 'report' && salesFileInfo ? (
                 <div
                   id="sales-file-loaded-badge"
-                  className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"
+                  className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium min-w-0"
                 >
-                  <Database className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="max-w-[130px] truncate">{salesFileInfo.fileName}</span>
-                  <span className="text-emerald-700 font-mono">({salesFileInfo.totalRows} sales)</span>
+                  <Database className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="max-w-[110px] truncate">{salesFileInfo.fileName}</span>
+                  <span className="text-emerald-700 font-mono shrink-0">({salesFileInfo.totalRows})</span>
                 </div>
               ) : fileInfo ? (
                 <div
                   id="file-loaded-badge"
-                  className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"
+                  className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium min-w-0"
                 >
-                  <Database className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="max-w-[130px] truncate">{fileInfo.fileName}</span>
-                  <span className="text-emerald-700 font-mono">({fileInfo.totalRows} stock)</span>
+                  <Database className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="max-w-[110px] truncate">{fileInfo.fileName}</span>
+                  <span className="text-emerald-700 font-mono shrink-0">({fileInfo.totalRows})</span>
                 </div>
               ) : null}
 
@@ -101,23 +100,21 @@ export function Header({
                   type="button"
                   id="header-clear-session-btn"
                   onClick={onResetData}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-all cursor-pointer shrink-0"
                   title="Clear Session and reset all loaded data"
                 >
                   <RotateCcw className="w-3 h-3 text-rose-600" />
-                  <span className="hidden sm:inline">Clear Session</span>
+                  <span className="hidden lg:inline">Clear Session</span>
                 </button>
               )}
             </div>
           )}
 
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-xs font-bold text-slate-600">
-              AD
-            </div>
-            <span className="text-sm font-medium text-slate-600 hidden sm:inline">
-              Admin Panel
-            </span>
+          <div
+            id="header-made-by"
+            className="hidden sm:flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap shrink-0"
+          >
+            <span>Made By Two Fellows😎</span>
           </div>
         </div>
       </div>

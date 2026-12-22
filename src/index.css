@@ -6,3 +6,156 @@
     @apply bg-slate-50 text-slate-900 antialiased;
   }
 }
+
+@keyframes smile-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes smile-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smile-orb {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) rotate(3deg) scale(1.04);
+  }
+}
+
+@keyframes smile-halo {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes smile-float-a {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) rotate(-8deg) scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-4px, -10px, 0) rotate(6deg) scale(1.08);
+  }
+}
+
+@keyframes smile-float-b {
+  0%, 100% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) rotate(10deg) scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(5px, -12px, 0) rotate(-6deg) scale(1.06);
+  }
+}
+
+@keyframes smile-float-c {
+  0%, 100% {
+    opacity: 0.6;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.9);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(2px, -8px, 0) rotate(12deg) scale(1.05);
+  }
+}
+
+@keyframes smile-sparkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(18deg);
+  }
+}
+
+@keyframes smile-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-smile-backdrop-in {
+  animation: smile-backdrop-in 240ms ease-out forwards;
+}
+
+.animate-smile-card-in {
+  animation: smile-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-smile-orb {
+  animation: smile-orb 3.2s ease-in-out infinite;
+}
+
+.animate-smile-halo {
+  animation: smile-halo 2.8s ease-in-out infinite;
+}
+
+.animate-smile-float-a {
+  animation: smile-float-a 3.4s ease-in-out infinite;
+}
+
+.animate-smile-float-b {
+  animation: smile-float-b 3.9s ease-in-out infinite 0.4s;
+}
+
+.animate-smile-float-c {
+  animation: smile-float-c 3.1s ease-in-out infinite 0.8s;
+}
+
+.animate-smile-sparkle {
+  animation: smile-sparkle 2.4s ease-in-out infinite;
+}
+
+.animate-smile-sparkle-delay {
+  animation: smile-sparkle 2.8s ease-in-out infinite 0.7s;
+}
+
+.animate-smile-countdown {
+  transform-origin: left center;
+  animation: smile-countdown 10000ms linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-smile-backdrop-in,
+  .animate-smile-card-in,
+  .animate-smile-orb,
+  .animate-smile-halo,
+  .animate-smile-float-a,
+  .animate-smile-float-b,
+  .animate-smile-float-c,
+  .animate-smile-sparkle,
+  .animate-smile-sparkle-delay {
+    animation: none !important;
+  }
+}
+

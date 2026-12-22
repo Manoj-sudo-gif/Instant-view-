@@ -41,7 +41,8 @@ export const TOON_EXCEL_STORES: StoreName[] = [
 export interface MappedInventoryItem {
   id: string;
   department: string;     // mapped from Wondersoft "Product Group"
-  productName: string;    // mapped from Wondersoft "Department"
+  productName: string;    // mapped from Wondersoft "Product Name" / "Item Name"
+  gender?: string;        // mapped from Wondersoft "Gender"
   brand: string;          // mapped from Wondersoft "Class"
   colour: string;         // mapped from Wondersoft "Colour" / "Color"
   size: string;           // mapped from Wondersoft "Size"

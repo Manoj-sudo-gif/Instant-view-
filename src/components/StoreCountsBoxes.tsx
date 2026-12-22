@@ -233,9 +233,18 @@ export function StoreCountsBoxes({
       {/* Subtle Metadata line matching user image bottom text */}
       <div className="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>
-          Original Wondersoft Dept:{' '}
-          <strong className="text-slate-800 font-semibold">{item.productName || item.department}</strong>
+          Product Name:{' '}
+          <strong className="text-slate-800 font-semibold">{item.productName || '—'}</strong>
         </span>
+        {item.gender && (
+          <>
+            <span className="text-slate-300">•</span>
+            <span>
+              Gender:{' '}
+              <strong className="text-slate-800 font-semibold">{item.gender}</strong>
+            </span>
+          </>
+        )}
         <span className="text-slate-300">•</span>
         <span>
           Product Type:{' '}
