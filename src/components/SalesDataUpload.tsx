@@ -448,13 +448,15 @@ export function SalesDataUpload({
               <p className="text-sm font-semibold text-slate-800">
                 {isProcessing
                   ? parseProgress?.stage || 'Processing and validating sales records...'
+                  : isUnlocked
+                  ? 'Password verified — select your Sales Report file'
                   : 'Drop your Wondersoft Sales Report Excel file here'}
               </p>
               <p className="text-xs text-slate-500">
                 {isProcessing && parseProgress
                   ? `${parseProgress.percent}% • ${parseProgress.rowsParsed.toLocaleString()} rows processed (${formatByteSize(parseProgress.totalBytes)})`
                   : isUnlocked
-                  ? 'Supports Excel (.xlsx, .xls) and CSV sales exports up to 1 GB with Toon Label and Quantity columns.'
+                  ? 'Unlocked! Click Browse File or drop your Excel/CSV file here.'
                   : 'Password required before uploading a Sales Report file.'}
               </p>
               {isProcessing && parseProgress && (
@@ -474,7 +476,11 @@ export function SalesDataUpload({
                 e.stopPropagation();
                 requestUploadAccess();
               }}
-              className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-semibold shadow-sm shadow-indigo-100 transition-all cursor-pointer"
+              className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-xs font-semibold shadow-sm transition-all cursor-pointer ${
+                isUnlocked
+                  ? 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-emerald-100'
+                  : 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 shadow-indigo-100'
+              }`}
             >
               {!isUnlocked && <Lock className="w-3.5 h-3.5" />}
               <span>{isUnlocked ? 'Browse File' : 'Enter Password & Upload'}</span>

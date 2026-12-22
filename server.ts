@@ -176,7 +176,8 @@ async function startServer() {
     }
 
     const { password } = req.body ?? {};
-    if (typeof password !== 'string' || password.length === 0 || password.length > 128) {
+    const trimmedPassword = typeof password === 'string' ? password.trim() : '';
+    if (!trimmedPassword || trimmedPassword.length > 128) {
       res.status(400).json({ error: 'Please enter a valid password.' });
       return;
     }
@@ -188,11 +189,11 @@ async function startServer() {
       if (envPassword.length > 0) {
         // Configured env var always overrides any fallback hash
         const expectedDigest = sha256Buffer(envPassword);
-        const receivedDigest = sha256Buffer(password);
+        const receivedDigest = sha256Buffer(trimmedPassword);
         matched = crypto.timingSafeEqual(expectedDigest, receivedDigest);
       } else if (claimedPasswordRecord) {
         const expectedHash = Buffer.from(claimedPasswordRecord.hashHex, 'hex');
-        const candidateHash = await hashWithScrypt(password, claimedPasswordRecord.salt);
+        const candidateHash = await hashWithScrypt(trimmedPassword, claimedPasswordRecord.salt);
         if (candidateHash.length === expectedHash.length) {
           matched = crypto.timingSafeEqual(candidateHash, expectedHash);
         }
