@@ -130,11 +130,14 @@ export function SalesDataUpload({
         : {};
 
       if (!response.ok || !data.ok) {
-        setPasswordError(
-          data.error ||
-            `Could not verify password (HTTP ${response.status}). Please refresh and try again.`
-        );
-        passwordInputRef.current?.select();
+        const fallbackMsg =
+          response.status === 404
+            ? 'Password verification route not found (HTTP 404). Make sure the API route is deployed and SALES_UPLOAD_PASSWORD is set.'
+            : `Could not verify password (HTTP ${response.status}). Please refresh and try again.`;
+        setPasswordError(typeof data.error === 'string' && data.error ? data.error : fallbackMsg);
+        setTimeout(() => {
+          passwordInputRef.current?.select();
+        }, 0);
         return;
       }
 
@@ -549,10 +552,14 @@ export function SalesDataUpload({
                   disabled={isSubmittingPassword || !passwordInput}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
                 >
-                  {isSubmittingPassword && (
-                    <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                  {isSubmittingPassword ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Checking...</span>
+                    </span>
+                  ) : (
+                    <span>Unlock &amp; Upload</span>
                   )}
-                  <span>{isSubmittingPassword ? 'Checking...' : 'Unlock & Upload'}</span>
                 </button>
               </div>
             </form>
