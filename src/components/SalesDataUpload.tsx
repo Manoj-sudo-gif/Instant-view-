@@ -47,6 +47,23 @@ export function SalesDataUpload({
   const pendingFileRef = useRef<File | null>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const prevFileInfoRef = useRef<UploadedFileInfo | null>(fileInfo);
+
+  // Re-lock Sales Report upload whenever Clear Session in the header clears sales data
+  useEffect(() => {
+    if (prevFileInfoRef.current && !fileInfo) {
+      if (unlockToken) {
+        void fetch('/api/sales-upload/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${unlockToken}` },
+        }).catch(() => {});
+      }
+      setUnlockToken(null);
+      pendingFileRef.current = null;
+      setShowPasswordModal(false);
+    }
+    prevFileInfoRef.current = fileInfo;
+  }, [fileInfo, unlockToken]);
 
   useEffect(() => {
     if (showPasswordModal) {
@@ -87,8 +104,10 @@ export function SalesDataUpload({
     try {
       const response = await fetch('/api/sales-upload/status', {
         cache: 'no-store',
+        headers: { Accept: 'application/json' },
       });
-      if (!response.ok) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
         throw new Error('Could not reach password verification service.');
       }
       const data = await response.json();
@@ -142,24 +161,35 @@ export function SalesDataUpload({
           : '/api/sales-upload/verify';
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({ password: passwordInput }),
       });
 
-      const data = await response.json().catch(() => ({}));
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await response.json().catch(() => ({}))
+        : {};
 
       if (!response.ok) {
         if (data.needsSetup) {
           setModalMode('setup');
           setConfirmPasswordInput('');
         }
-        setPasswordError(data.error || 'Password verification failed.');
+        setPasswordError(
+          data.error ||
+            `Password service error (HTTP ${response.status}). Please refresh and try again.`
+        );
         passwordInputRef.current?.select();
         return;
       }
 
       if (typeof data.token !== 'string' || !data.token) {
-        setPasswordError('Unexpected response from server. Please try again.');
+        setPasswordError(
+          'Unexpected response from server. Please refresh and try again.'
+        );
         return;
       }
 

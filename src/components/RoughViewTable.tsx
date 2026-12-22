@@ -614,23 +614,25 @@ export function RoughViewTable({
     const hasBorrowed = cellInfo.borrowedDetails.length > 0;
     const hasLent = cellInfo.donatedToStores.length > 0;
 
-    // Case 1 & 2: Received / Borrowed and/or Lent stock (shows exact UI badges matching transfers)
+    // Case 1 & 2: Received / Borrowed and/or Lent stock (compact stacked badges so all 15 columns fit cleanly)
     if (hasBorrowed || hasLent) {
       return (
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex flex-col items-center gap-0.5">
           {cellInfo.borrowedDetails.map((b, bIdx) => (
             <div
               key={`b-${bIdx}`}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-900 border-2 border-purple-400 font-extrabold shadow-2xs"
+              className="inline-flex flex-col items-center leading-none px-1 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-400 font-bold min-w-[42px]"
               title={`Original: ${orig} -> Received +${b.qty} from ${b.sourceStoreName} (${b.sourceShortcut})`}
             >
-              <span className="text-[11px] text-slate-500 font-medium line-through">
-                {orig}
-              </span>
-              <span className="text-xs text-purple-700 font-black">
-                [+{b.qty}]
-              </span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-700 text-white font-black uppercase tracking-wider">
+              <div className="flex items-center gap-0.5 text-[10px]">
+                <span className="text-[9px] text-slate-500 font-medium line-through">
+                  {orig}
+                </span>
+                <span className="text-purple-700 font-black">
+                  +{b.qty}
+                </span>
+              </div>
+              <span className="mt-0.5 text-[8px] px-1 py-px rounded bg-purple-700 text-white font-black uppercase tracking-tight">
                 {b.sourceShortcut}
               </span>
             </div>
@@ -638,17 +640,19 @@ export function RoughViewTable({
           {cellInfo.donatedToStores.map((d, dIdx) => (
             <div
               key={`d-${dIdx}`}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-slate-800 border border-amber-300 font-bold shadow-2xs"
+              className="inline-flex flex-col items-center leading-none px-1 py-0.5 rounded bg-amber-50 text-slate-800 border border-amber-300 font-bold min-w-[42px]"
               title={`Original: ${orig} -> Sent ${d.qty} unit(s) to ${d.name} (${d.shortcut})`}
             >
-              <span className="text-[11px] text-slate-500 font-medium">
-                {orig}
-              </span>
-              <span className="text-xs text-amber-700 font-black bg-amber-100 px-1 py-0.2 rounded border border-amber-200">
-                [-{d.qty}]
-              </span>
-              <span className="text-[9.5px] px-1 py-0.2 rounded bg-amber-200/90 text-amber-900 font-bold uppercase tracking-tight">
-                &rarr; {d.shortcut}
+              <div className="flex items-center gap-0.5 text-[10px]">
+                <span className="text-[9px] text-slate-500 font-medium">
+                  {orig}
+                </span>
+                <span className="text-amber-700 font-black">
+                  -{d.qty}
+                </span>
+              </div>
+              <span className="mt-0.5 text-[8px] px-1 py-px rounded bg-amber-200/90 text-amber-900 font-bold uppercase tracking-tight">
+                &rarr;{d.shortcut}
               </span>
             </div>
           ))}
@@ -659,14 +663,14 @@ export function RoughViewTable({
     // Case 3: Untouched store with stock (> 0)
     if (cellInfo.shuffledQty > 0) {
       return (
-        <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+        <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
           {cellInfo.shuffledQty}
         </span>
       );
     }
 
     // Case 4: Remained 0
-    return <span className="text-slate-300">0</span>;
+    return <span className="text-[11px] text-slate-300">0</span>;
   };
 
   const getColourBadgeClass = (colour: string) => {
@@ -912,98 +916,98 @@ export function RoughViewTable({
       {viewMode === 'table' && (
         <div
           id="consolidated-inventory-table-wrapper"
-          className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs"
+          className="overflow-x-auto lg:overflow-x-clip rounded-xl border border-slate-200 bg-white shadow-xs"
         >
           <table
             id="consolidated-inventory-table"
-            className="w-full text-left text-xs border-collapse"
+            className="w-full text-left text-xs border-separate border-spacing-0"
           >
             <thead>
-              <tr className="bg-slate-50 text-slate-600 font-bold uppercase text-[11px] tracking-wider border-b border-slate-200 select-none">
+              <tr className="text-slate-600 font-bold uppercase text-[10px] xl:text-[11px] tracking-wider select-none">
                 <th
                   onClick={() => handleSort('department')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-slate-900"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-slate-900 leading-tight rounded-tl-xl"
                 >
                   <div className="flex items-center gap-1">
                     <span>Product Type</span>
-                    <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('productName')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-slate-900"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-slate-900 leading-tight"
                 >
                   <div className="flex items-center gap-1">
                     <span>Product Name</span>
-                    <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('gender')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-slate-900"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-slate-900 leading-tight"
                 >
                   <div className="flex items-center gap-1">
                     <span>Gender</span>
-                    <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('brand')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-slate-900"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-slate-900 leading-tight"
                 >
                   <div className="flex items-center gap-1">
                     <span>Class</span>
-                    <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('colour')}
-                  className={`px-3.5 py-3 cursor-pointer select-none transition-colors ${
+                  className={`sticky top-0 lg:top-16 z-20 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer select-none transition-colors leading-tight ${
                     sortField === 'colour'
-                      ? 'text-indigo-700 bg-indigo-50/70 font-extrabold'
-                      : 'hover:text-slate-900'
+                      ? 'text-indigo-700 bg-indigo-50 font-extrabold'
+                      : 'bg-slate-50 hover:text-slate-900'
                   }`}
                   title="Sort by Colour order (with Size order S, M, L... within each colour)"
                 >
                   <div className="flex items-center gap-1">
                     <span>Color</span>
-                    <ArrowUpDown className={`w-3 h-3 ${sortField === 'colour' ? 'text-indigo-600' : 'text-slate-400'}`} />
+                    <ArrowUpDown className={`w-3 h-3 shrink-0 ${sortField === 'colour' ? 'text-indigo-600' : 'text-slate-400'}`} />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('size')}
-                  className={`px-3.5 py-3 cursor-pointer select-none text-center transition-colors ${
+                  className={`sticky top-0 lg:top-16 z-20 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer select-none text-center transition-colors leading-tight ${
                     sortField === 'size'
-                      ? 'text-indigo-700 bg-indigo-50/70 font-extrabold'
-                      : 'hover:text-slate-900'
+                      ? 'text-indigo-700 bg-indigo-50 font-extrabold'
+                      : 'bg-slate-50 hover:text-slate-900'
                   }`}
                   title="Sort by Size order (S, M, L, XL, 2XL...)"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>Size</span>
-                    <ArrowUpDown className={`w-3 h-3 ${sortField === 'size' ? 'text-indigo-600' : 'text-slate-400'}`} />
+                    <ArrowUpDown className={`w-3 h-3 shrink-0 ${sortField === 'size' ? 'text-indigo-600' : 'text-slate-400'}`} />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('fabric')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-slate-900"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-slate-900 leading-tight"
                 >
                   <div className="flex items-center gap-1">
                     <span>Fabric</span>
-                    <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                   </div>
                 </th>
                 <th
-                  className="px-3.5 py-3 hover:text-slate-900 font-mono"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 hover:text-slate-900 font-mono leading-tight"
                 >
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-between gap-1">
                     <div
                       onClick={() => handleSort('ean')}
                       className="flex items-center gap-1 cursor-pointer"
                       title="Sort by EAN Code"
                     >
                       <span>EAN Code</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                      <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                     </div>
                     {allFilteredEans.length > 0 && (
                       <button
@@ -1012,7 +1016,7 @@ export function RoughViewTable({
                           e.stopPropagation();
                           handleCopyAllEans();
                         }}
-                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border transition-all cursor-pointer shrink-0 ${
                           copiedAllEans
                             ? 'bg-emerald-600 text-white border-emerald-600'
                             : 'bg-white hover:bg-indigo-50 text-indigo-700 border-indigo-200'
@@ -1036,17 +1040,17 @@ export function RoughViewTable({
                 </th>
                 <th
                   onClick={() => handleSort('toonLabel')}
-                  className={`px-3.5 py-3 cursor-pointer select-none font-mono transition-colors ${
+                  className={`sticky top-0 lg:top-16 z-20 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer select-none font-mono transition-colors leading-tight ${
                     sortField === 'toonLabel'
-                      ? 'text-indigo-700 bg-indigo-50/70 font-extrabold'
-                      : 'hover:text-slate-900'
+                      ? 'text-indigo-700 bg-indigo-50 font-extrabold'
+                      : 'bg-slate-50 hover:text-slate-900'
                   }`}
                   title="1st: Toon Label (Ascending), 2nd: Colour (Ascending), 3rd: Size (32, 34, 36... or S, M, L...)"
                 >
                   <div className="flex items-center gap-1">
                     <span>Toon Label</span>
                     <ArrowUpDown
-                      className={`w-3 h-3 ${
+                      className={`w-3 h-3 shrink-0 ${
                         sortField === 'toonLabel' ? 'text-indigo-600' : 'text-slate-400'
                       }`}
                     />
@@ -1054,37 +1058,37 @@ export function RoughViewTable({
                 </th>
                 <th
                   onClick={() => handleSort('sellingPrice')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-slate-900 text-right"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-slate-900 text-right leading-tight"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>Price</span>
-                    <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('store')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-slate-900 text-center"
+                  className="sticky top-0 lg:top-16 z-20 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-slate-900 text-center leading-tight"
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span>Total Store Qty</span>
-                    <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort('totalQuantity')}
-                  className="px-3.5 py-3 cursor-pointer hover:text-emerald-800 text-right bg-emerald-50/70 font-bold text-emerald-800"
+                  className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-slate-200 shadow-[0_1px_0_0_#e2e8f0] px-2 xl:px-3 py-3 cursor-pointer hover:text-emerald-800 text-right font-bold text-emerald-800 leading-tight rounded-tr-xl"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>Total Stock Unit</span>
-                    <ArrowUpDown className="w-3 h-3 text-emerald-600" />
+                    <ArrowUpDown className="w-3 h-3 text-emerald-600 shrink-0" />
                   </div>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+            <tbody className="text-xs text-slate-700">
               {distinctItems.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="py-12 text-center text-slate-400">
+                  <td colSpan={12} className="py-12 text-center text-slate-400 border-b border-slate-100">
                     No products matching current filter criteria.
                   </td>
                 </tr>
@@ -1099,52 +1103,56 @@ export function RoughViewTable({
                         onClick={() => toggleRowExpansion(item.id)}
                         className={`transition-colors cursor-pointer select-text ${
                           isExpanded
-                            ? 'bg-emerald-50/60 border-l-4 border-l-emerald-600'
-                            : 'hover:bg-slate-50/80 border-l-4 border-l-transparent'
+                            ? 'bg-emerald-50/60'
+                            : 'hover:bg-slate-50/80'
                         }`}
                       >
                         {/* Product Type */}
-                        <td className="px-3.5 py-3 font-semibold text-slate-800">
+                        <td
+                          className={`px-2 xl:px-3 py-2.5 font-semibold text-slate-800 border-b border-slate-100 border-l-4 ${
+                            isExpanded ? 'border-l-emerald-600' : 'border-l-transparent'
+                          }`}
+                        >
                           {item.department}
                         </td>
 
                         {/* Product Name */}
-                        <td className="px-3.5 py-3 text-slate-900 font-bold">
+                        <td className="px-2 xl:px-3 py-2.5 text-slate-900 font-bold border-b border-slate-100">
                           {item.productName}
                         </td>
 
                         {/* Gender */}
-                        <td className="px-3.5 py-3 text-slate-700 font-medium whitespace-nowrap">
+                        <td className="px-2 xl:px-3 py-2.5 text-slate-700 font-medium whitespace-nowrap border-b border-slate-100">
                           {item.gender || '—'}
                         </td>
 
                         {/* Class */}
-                        <td className="px-3.5 py-3 text-slate-700">
+                        <td className="px-2 xl:px-3 py-2.5 text-slate-700 border-b border-slate-100">
                           <span className="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-medium">
                             {item.brand}
                           </span>
                         </td>
 
                         {/* Color */}
-                        <td className="px-3.5 py-3 text-slate-700 font-medium">
+                        <td className="px-2 xl:px-3 py-2.5 text-slate-700 font-medium border-b border-slate-100">
                           {item.colour}
                         </td>
 
                         {/* Size */}
-                        <td className="px-3.5 py-3 text-center font-mono font-bold text-slate-800">
+                        <td className="px-2 xl:px-3 py-2.5 text-center font-mono font-bold text-slate-800 border-b border-slate-100">
                           <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
                             {item.size}
                           </span>
                         </td>
 
                         {/* Fabric */}
-                        <td className="px-3.5 py-3 text-slate-600">
+                        <td className="px-2 xl:px-3 py-2.5 text-slate-600 border-b border-slate-100">
                           {item.fabric}
                         </td>
 
                         {/* EAN Code */}
-                        <td className="px-3.5 py-3 font-mono font-bold text-indigo-700">
-                          <div className="flex items-center gap-1.5 group/ean">
+                        <td className="px-2 xl:px-3 py-2.5 font-mono font-bold text-indigo-700 border-b border-slate-100">
+                          <div className="flex items-center gap-1 group/ean">
                             <span className="select-all tracking-tight">{item.ean}</span>
                             {item.ean && (
                               <button
@@ -1172,24 +1180,24 @@ export function RoughViewTable({
                         </td>
 
                         {/* Toon Label */}
-                        <td className="px-3.5 py-3 font-mono text-slate-700">
+                        <td className="px-2 xl:px-3 py-2.5 font-mono text-slate-700 border-b border-slate-100">
                           {item.toonLabel || '—'}
                         </td>
 
                         {/* Price */}
-                        <td className="px-3.5 py-3 text-right font-mono font-bold text-slate-800">
+                        <td className="px-2 xl:px-3 py-2.5 text-right font-mono font-bold text-slate-800 border-b border-slate-100">
                           ₹{(item.sellingPrice || 0).toLocaleString()}
                         </td>
 
                         {/* Total Store Qty */}
-                        <td className="px-3.5 py-3 text-center font-mono font-bold">
+                        <td className="px-2 xl:px-3 py-2.5 text-center font-mono font-bold border-b border-slate-100">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleRowExpansion(item.id);
                             }}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                               isExpanded
                                 ? 'bg-amber-500 text-white shadow-xs'
                                 : stats.totalStoreQty > 0
@@ -1214,7 +1222,7 @@ export function RoughViewTable({
                         </td>
 
                         {/* Total Stock Unit */}
-                        <td className="px-3.5 py-3 text-right font-mono font-extrabold text-sm bg-emerald-50/40 text-emerald-800">
+                        <td className="px-2 xl:px-3 py-2.5 text-right font-mono font-extrabold text-sm bg-emerald-50/40 text-emerald-800 border-b border-slate-100">
                           <span className="px-2.5 py-1 rounded-md bg-emerald-100 border border-emerald-300 shadow-2xs">
                             {stats.totalUnits}
                           </span>
@@ -1223,8 +1231,8 @@ export function RoughViewTable({
 
                       {/* INLINE EXPANDED VIEW: Renders directly below the clicked data row */}
                       {isExpanded && (
-                        <tr className="bg-slate-50/90 border-b border-emerald-200">
-                          <td colSpan={12} className="p-3 sm:p-4">
+                        <tr className="bg-slate-50/90">
+                          <td colSpan={12} className="p-3 sm:p-4 border-b border-emerald-200">
                             <div className="bg-white rounded-xl border border-emerald-200/90 p-4 sm:p-5 shadow-xs space-y-3">
                               {/* Sub-header Bar */}
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-200">
@@ -1531,9 +1539,9 @@ export function RoughViewTable({
           {matrixData.length > 0 && (
             <div
               id="matrix-shuffle-panel"
-              className="flex flex-wrap items-center justify-between gap-3 py-3 px-1 border-t border-slate-200 mt-2"
+              className="flex flex-wrap items-center justify-between gap-2 py-2 px-1 border-t border-slate-200 mt-1"
             >
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {/* 1. AUTO SHUFFLE BUTTON */}
                 <button
                   type="button"
@@ -1542,17 +1550,17 @@ export function RoughViewTable({
                     setShuffleMode((prev) => (prev === 'auto' ? 'off' : 'auto'));
                     setEditingRowKey(null);
                   }}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs shadow-xs transition-all cursor-pointer ${
                     shuffleMode === 'auto'
-                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white ring-2 ring-indigo-400 ring-offset-1 shadow-md'
+                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white ring-2 ring-indigo-400 ring-offset-1 shadow-sm'
                       : 'bg-white hover:bg-indigo-50/60 text-slate-700 hover:text-indigo-700 border border-slate-300'
                   }`}
                   title="Automatically redistribute stock to zero-stock stores based on store priorities"
                 >
-                  <Shuffle className={`w-4 h-4 ${shuffleMode === 'auto' ? 'text-white' : 'text-indigo-500'}`} />
+                  <Shuffle className={`w-3.5 h-3.5 ${shuffleMode === 'auto' ? 'text-white' : 'text-indigo-500'}`} />
                   <span>Auto Shuffle</span>
                   {shuffleMode === 'auto' && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-800 text-indigo-100 uppercase tracking-wider font-extrabold">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-800 text-indigo-100 uppercase tracking-wider font-extrabold">
                       {isAutoEdited ? 'Edited' : 'Active'}
                     </span>
                   )}
@@ -1566,17 +1574,17 @@ export function RoughViewTable({
                     setShuffleMode((prev) => (prev === 'manual' ? 'off' : 'manual'));
                     setEditingRowKey(null);
                   }}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs shadow-xs transition-all cursor-pointer ${
                     shuffleMode === 'manual'
-                      ? 'bg-purple-700 hover:bg-purple-800 text-white ring-2 ring-purple-400 ring-offset-1 shadow-md'
+                      ? 'bg-purple-700 hover:bg-purple-800 text-white ring-2 ring-purple-400 ring-offset-1 shadow-sm'
                       : 'bg-white hover:bg-purple-50/60 text-slate-700 hover:text-purple-700 border border-slate-300'
                   }`}
                   title="Manually edit and customize which shop stock should be transferred to"
                 >
-                  <SlidersHorizontal className={`w-4 h-4 ${shuffleMode === 'manual' ? 'text-white' : 'text-purple-600'}`} />
+                  <SlidersHorizontal className={`w-3.5 h-3.5 ${shuffleMode === 'manual' ? 'text-white' : 'text-purple-600'}`} />
                   <span>Manual Shuffle (Edit)</span>
                   {shuffleMode === 'manual' && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-900 text-purple-100 uppercase tracking-wider font-extrabold">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-purple-900 text-purple-100 uppercase tracking-wider font-extrabold">
                       Active
                     </span>
                   )}
@@ -1591,11 +1599,11 @@ export function RoughViewTable({
                       setShuffleMode('off');
                       setEditingRowKey(null);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-slate-600 font-semibold text-xs border border-slate-300 shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-slate-600 font-semibold text-xs border border-slate-300 shadow-xs transition-all cursor-pointer"
                     title="Hide Shuffled Matrix views"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Hide Shuffled Matrix</span>
+                    <RotateCcw className="w-3 h-3 text-slate-400" />
+                    <span>Hide Matrix</span>
                   </button>
                 )}
 
@@ -1605,28 +1613,28 @@ export function RoughViewTable({
                     type="button"
                     id="btn-download-shuffled-excel-top"
                     onClick={handleDownloadShuffledExcel}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
                     title="Download Excel with Stock Lent, Bought/Received details & Final Prediction Matrix"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
                     <span>
                       {shuffleMode === 'manual' ? 'Download Manual Shuffle' : 'Download Shuffled Excel'}
                     </span>
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-3 h-3" />
                   </button>
                 )}
               </div>
 
               {/* STATUS INDICATORS & QUICK ACTIONS */}
               {shuffleMode === 'auto' && (
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-indigo-900 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-lg">
-                    <span className="inline-block w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1.5 font-semibold text-indigo-900 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
                     <span>
                       Auto Shuffle Active ({totalActiveTransfersCount} movements, {shuffledResult.totalRedirectedUnits} units)
                     </span>
                     {isAutoEdited && (
-                      <span className="px-1.5 py-0.2 rounded bg-indigo-200 text-indigo-900 text-[10px] font-bold uppercase">
+                      <span className="px-1 py-0.5 rounded bg-indigo-200 text-indigo-900 text-[9px] font-bold uppercase">
                         Edited
                       </span>
                     )}
@@ -1637,10 +1645,10 @@ export function RoughViewTable({
                       type="button"
                       id="btn-reset-auto-shuffle"
                       onClick={handleResetAutoShuffle}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-xs border border-indigo-300 shadow-2xs transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-[11px] border border-indigo-300 shadow-2xs transition-colors cursor-pointer"
                       title="Revert edits back to default Auto Shuffle recommendations"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-indigo-600" />
+                      <RotateCcw className="w-3 h-3 text-indigo-600" />
                       <span>Reset Auto Shuffle</span>
                     </button>
                   )}
@@ -1648,9 +1656,9 @@ export function RoughViewTable({
               )}
 
               {shuffleMode === 'manual' && (
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-purple-900 bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-lg">
-                    <span className="inline-block w-2 h-2 rounded-full bg-purple-600 animate-pulse"></span>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1.5 font-semibold text-purple-900 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-lg">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse"></span>
                     <span>
                       Manual Shuffle Active ({totalActiveTransfersCount} movements, {shuffledResult.totalRedirectedUnits} units)
                     </span>
@@ -1660,10 +1668,10 @@ export function RoughViewTable({
                   <button
                     type="button"
                     onClick={handleCopyFromAutoShuffle}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-purple-50 text-purple-700 font-semibold text-xs border border-purple-300 shadow-2xs transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-purple-50 text-purple-700 font-semibold text-[11px] border border-purple-300 shadow-2xs transition-colors cursor-pointer"
                     title="Pre-fill manual matrix with automated recommendations so you can adjust them"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                    <Sparkles className="w-3 h-3 text-purple-600" />
                     <span>Copy Auto Recommendations</span>
                   </button>
 
@@ -1672,10 +1680,10 @@ export function RoughViewTable({
                     <button
                       type="button"
                       onClick={handleClearAllManualTransfers}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 font-semibold text-xs border border-rose-300 shadow-2xs transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 font-semibold text-[11px] border border-rose-300 shadow-2xs transition-colors cursor-pointer"
                       title="Clear all manual movements"
                     >
-                      <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                      <Trash2 className="w-3 h-3 text-rose-500" />
                       <span>Clear All Transfers</span>
                     </button>
                   )}
@@ -1686,16 +1694,16 @@ export function RoughViewTable({
 
           {/* 3. SHUFFLED TRANSFER ACTION MATRIX (Working Matrix for Shop & Warehouse staff) */}
           {isShuffled && matrixData.length > 0 && (
-            <div id="shuffled-matrix-section" className="space-y-3 pt-2 border-t-2 border-dashed border-purple-200">
+            <div id="shuffled-matrix-section" className="space-y-2 pt-2 border-t-2 border-dashed border-purple-200">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block w-3 h-3 rounded-full bg-purple-600 animate-pulse"></span>
-                  <h3 className="text-sm font-extrabold text-purple-900 tracking-tight flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-purple-600 animate-pulse"></span>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-purple-900 tracking-tight flex items-center gap-1.5">
                     <span>
                       {shuffleMode === 'manual' ? 'Manual Transfer Action Matrix' : 'Shuffled Transfer Action Matrix'}
                     </span>
                     <span
-                      className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                         shuffleMode === 'manual'
                           ? 'bg-purple-200 text-purple-900 border border-purple-400'
                           : 'bg-purple-100 text-purple-800 border border-purple-300'
@@ -1709,67 +1717,73 @@ export function RoughViewTable({
                     </span>
                   </h3>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-bold border border-purple-300">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 font-bold border border-purple-300">
                     <span>0</span>
-                    <span className="text-purple-700 font-black">[+1] KR</span>
-                    <span className="text-[10px] text-purple-700 font-normal">&rarr; Received</span>
+                    <span className="text-purple-700 font-black">+1</span>
+                    <span className="text-[9px] px-1 rounded bg-purple-700 text-white uppercase">KR</span>
+                    <span className="text-[9.5px] text-purple-700 font-normal">&rarr; Received</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-50 text-amber-900 font-bold border border-amber-300">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 font-bold border border-amber-300">
                     <span>3</span>
-                    <span className="text-amber-700 font-black">[-1] &rarr; SLM</span>
-                    <span className="text-[10px] text-amber-700 font-normal">&rarr; Lent</span>
+                    <span className="text-amber-700 font-black">-1</span>
+                    <span className="text-[9px] px-1 rounded bg-amber-200 text-amber-900 uppercase">&rarr;SLM</span>
+                    <span className="text-[9.5px] text-amber-700 font-normal">&rarr; Lent</span>
                   </span>
                   <button
                     type="button"
                     id="btn-download-shuffled-excel"
                     onClick={handleDownloadShuffledExcel}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 active:scale-95 text-white text-[11px] font-bold shadow-xs transition-all cursor-pointer"
                     title="Download Excel matching all UI lent & bought transfer details"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                    <FileSpreadsheet className="w-3 h-3" />
                     <span>
                       {shuffleMode === 'manual' ? 'Download Manual Excel' : 'Download Shuffled Excel'}
                     </span>
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-3 h-3" />
                   </button>
                 </div>
               </div>
 
               <div
                 id="shuffled-toon-matrix-table-wrapper"
-                className="overflow-x-auto rounded-xl border-2 border-purple-300 bg-white shadow-md ring-1 ring-purple-100"
+                className="overflow-x-auto lg:overflow-x-clip rounded-xl border border-purple-300 bg-white shadow-sm"
               >
                 <table
                   id="shuffled-toon-matrix-table"
-                  className="w-full text-left text-xs border-collapse"
+                  className="w-full text-left text-[11px] border-separate border-spacing-0"
                 >
                   <thead>
-                    <tr className="bg-gradient-to-r from-purple-50 via-indigo-50/50 to-purple-50 text-purple-900 font-bold uppercase text-[11px] tracking-wider border-b border-purple-200">
-                      <th className="px-3.5 py-3">Color</th>
-                      <th className="px-3.5 py-3 font-mono">Toon Label</th>
-                      <th className="px-3.5 py-3 text-center">Size</th>
-                      <th className="px-3.5 py-3 text-right" title="Koottappalli">KP</th>
-                      <th className="px-3.5 py-3 text-right" title="Karur">KR</th>
-                      <th className="px-3.5 py-3 text-right" title="Salem">SLM</th>
-                      <th className="px-3.5 py-3 text-right" title="Namakkal">NKL</th>
-                      <th className="px-3.5 py-3 text-right" title="Kumbakonam">KUM</th>
-                      <th className="px-3.5 py-3 text-right" title="Thiruvannamalai">TVM</th>
-                      <th className="px-3.5 py-3 text-right" title="Mallur">MLR</th>
-                      <th className="px-3.5 py-3 text-right" title="GM Fashions Warehouse">GMW</th>
-                      <th className="px-3.5 py-3 text-right" title="GM E-Shop">GM E-Shop</th>
-                      <th className="px-3.5 py-3 text-right" title="Wholesale Showroom">WR</th>
-                      <th className="px-3.5 py-3 text-right font-bold text-purple-900 bg-purple-100/80">
+                    <tr className="text-purple-900 font-bold uppercase text-[10px] tracking-wider leading-tight">
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1.5 xl:px-2 py-2 text-center rounded-tl-xl">Color</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1.5 xl:px-2 py-2 text-center font-mono">Toon Label</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center">Size</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Koottappalli">KP</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Karur">KR</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Salem">SLM</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Namakkal">NKL</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Kumbakonam">KUM</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Thiruvannamalai">TVM</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Mallur">MLR</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="GM Fashions Warehouse">GMW</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="GM E-Shop">GM E-Shop</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-purple-50 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1 xl:px-1.5 py-2 text-center" title="Wholesale Showroom">WR</th>
+                      <th className={`sticky top-0 lg:top-16 z-20 bg-purple-100 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1.5 xl:px-2 py-2 text-center font-bold text-purple-900${!isShuffled ? ' rounded-tr-xl' : ''}`}>
                         Size Total
                       </th>
                       {isShuffled && (
-                        <th className="px-3.5 py-3 text-center font-bold text-purple-950 bg-purple-200/90 min-w-[170px]">
-                          {shuffleMode === 'manual' ? 'Manual Movements' : 'Auto Movements (Edit)'}
+                        <th className="sticky top-0 lg:top-16 z-20 bg-purple-200 border-b border-purple-200 shadow-[0_1px_0_0_#e9d5ff] px-1.5 xl:px-2 py-2 text-center font-bold text-purple-950 w-[135px] xl:w-[155px] rounded-tr-xl">
+                          {shuffleMode === 'manual' ? (
+                            <>Manual<br className="xl:hidden" /> Movements</>
+                          ) : (
+                            <>Auto Movements<br />(Edit)</>
+                          )}
                         </th>
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-purple-100 text-xs text-slate-700">
+                  <tbody className="text-[11px] text-slate-700">
                     {shuffledResult.shuffledRows.map((row, idx) => {
                       const gInfo = groupInfoMap.get(idx);
                       const isFirst = gInfo ? gInfo.isFirst : true;
@@ -1778,21 +1792,21 @@ export function RoughViewTable({
                       const rowTransfers = activeTransfersMap[rowKey] || [];
                       const isRowEditing = editingRowKey === rowKey;
 
+                      const rowBorder = `border-b border-purple-100${isFirst && idx > 0 ? ' border-t-2 border-t-purple-200' : ''}`;
+
                       return (
                         <Fragment key={`shuffled-matrix-frag-${idx}`}>
                           <tr
                             key={`shuffled-matrix-${idx}`}
-                            className={`hover:bg-purple-50/30 transition-colors ${
-                              isFirst && idx > 0 ? 'border-t-2 border-purple-200' : ''
-                            } ${isRowEditing ? 'bg-purple-50/40' : ''}`}
+                            className={`hover:bg-purple-50/30 transition-colors ${isRowEditing ? 'bg-purple-50/40' : ''}`}
                           >
                             {isFirst && (
                               <td
                                 rowSpan={count}
-                                className="px-3.5 py-3 text-center align-middle border-r border-purple-100 bg-white font-medium"
+                                className={`px-1.5 py-2 text-center align-middle border-r border-purple-100 bg-white font-medium ${rowBorder}`}
                               >
                                 <span
-                                  className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border shadow-2xs ${getColourBadgeClass(
+                                  className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold border leading-tight max-w-[80px] whitespace-normal text-center ${getColourBadgeClass(
                                     row.colour
                                   )}`}
                                 >
@@ -1803,64 +1817,64 @@ export function RoughViewTable({
                             {isFirst && (
                               <td
                                 rowSpan={count}
-                                className="px-3.5 py-3 text-center align-middle font-mono font-bold text-purple-900 bg-purple-50/40 border-r border-purple-100"
+                                className={`px-1.5 py-2 text-center align-middle font-mono text-[10px] font-bold text-purple-900 bg-purple-50/40 border-r border-purple-100 whitespace-nowrap ${rowBorder}`}
                               >
                                 {row.toonLabel}
                               </td>
                             )}
-                            <td className="px-3.5 py-2.5 text-center font-mono font-bold text-slate-800 border-r border-purple-100">
-                              <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+                            <td className={`px-1 py-1.5 text-center font-mono font-bold text-slate-800 border-r border-purple-100 ${rowBorder}`}>
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px]">
                                 {row.size}
                               </span>
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('kootapalli', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('karur', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('salem', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('namakkal', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('kumbakonam', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('thiruvannamalai', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('mallur', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('gmFashionsWarehouse', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('gmEShop', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
+                            <td className={`px-1 py-1.5 text-center font-mono ${rowBorder}`}>
                               {renderShuffledMatrixCell('wholesaleShowroom', row)}
                             </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono font-bold text-purple-900 bg-purple-50/70">
+                            <td className={`px-1.5 py-1.5 text-center font-mono font-bold text-purple-900 bg-purple-50/70 ${rowBorder}`}>
                               {row.sizeTotal}
                             </td>
 
                             {/* EDIT ACTIONS COLUMN (Available in both Auto Shuffle and Manual Shuffle) */}
                             {isShuffled && (
-                              <td className="px-3 py-2 text-center align-middle border-l border-purple-200 bg-purple-50/30">
-                                <div className="flex flex-col items-center gap-1.5 min-w-[140px]">
+                              <td className={`px-1.5 py-1.5 text-center align-middle border-l border-purple-200 bg-purple-50/30 ${rowBorder}`}>
+                                <div className="flex flex-col items-center gap-1 max-w-[155px] mx-auto">
                                   {rowTransfers.length > 0 && (
-                                    <div className="flex flex-wrap items-center justify-center gap-1">
+                                    <div className="flex flex-wrap items-center justify-center gap-0.5">
                                       {rowTransfers.map((t) => (
                                         <span
                                           key={t.id}
-                                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-100 border border-purple-300 text-[10px] font-bold text-purple-900 shadow-2xs"
+                                          className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-purple-100 border border-purple-300 text-[9px] font-bold text-purple-900 leading-none"
                                           title={`From ${STORE_FULL_NAMES[t.fromStore]} to ${STORE_FULL_NAMES[t.toStore]} (${t.qty} piece(s))`}
                                         >
                                           <span>
-                                            {STORE_SHORTCUTS[t.fromStore]} &rarr; {STORE_SHORTCUTS[t.toStore]} (+{t.qty})
+                                            {STORE_SHORTCUTS[t.fromStore]}&rarr;{STORE_SHORTCUTS[t.toStore]} +{t.qty}
                                           </span>
                                           <button
                                             type="button"
@@ -1889,14 +1903,14 @@ export function RoughViewTable({
                                         setNewTransferQty(1);
                                       }
                                     }}
-                                    className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-md font-bold cursor-pointer transition-all ${
+                                    className={`inline-flex items-center gap-0.5 text-[10px] px-2 py-0.5 rounded font-bold cursor-pointer transition-all whitespace-nowrap ${
                                       isRowEditing
                                         ? 'bg-purple-800 text-white'
                                         : 'bg-purple-600 hover:bg-purple-700 text-white shadow-2xs active:scale-95'
                                     }`}
                                   >
-                                    <Plus className="w-3 h-3" />
-                                    <span>{isRowEditing ? 'Close Editor' : '+ Move Stock'}</span>
+                                    <Plus className="w-2.5 h-2.5" />
+                                    <span>{isRowEditing ? 'Close' : 'Move Stock'}</span>
                                   </button>
                                 </div>
                               </td>
@@ -1905,20 +1919,20 @@ export function RoughViewTable({
 
                           {/* INLINE ROW TRANSFER BUILDER */}
                           {isRowEditing && isShuffled && (
-                            <tr className="bg-purple-50 border-y-2 border-purple-300">
-                              <td colSpan={15} className="px-4 py-2.5">
-                                <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-lg border border-purple-200 shadow-xs">
-                                  <div className="flex items-center gap-2">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
-                                    <span className="text-xs font-bold text-purple-950">
+                            <tr className="bg-purple-50">
+                              <td colSpan={15} className="px-3 py-2 border-y-2 border-purple-300">
+                                <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-lg border border-purple-200 shadow-xs">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-purple-600"></span>
+                                    <span className="text-[11px] font-bold text-purple-950">
                                       Custom Movement for <span className="underline decoration-purple-400 font-mono">{row.size}</span> ({row.colour}):
                                     </span>
                                   </div>
 
-                                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
                                     {/* FROM STORE */}
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[11px] text-slate-500 font-semibold">From Store:</span>
+                                      <span className="text-[10px] text-slate-500 font-semibold">From:</span>
                                       <select
                                         value={newTransferFrom}
                                         onChange={(e) => {
@@ -1931,7 +1945,7 @@ export function RoughViewTable({
                                             setNewTransferTo(alt);
                                           }
                                         }}
-                                        className="text-xs px-2 py-1 rounded border border-purple-300 bg-purple-50/50 font-bold text-purple-900 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                        className="text-[11px] px-1.5 py-1 rounded border border-purple-300 bg-purple-50/50 font-bold text-purple-900 focus:outline-none focus:ring-1 focus:ring-purple-500"
                                       >
                                         <option value="" disabled>Select Donor Store</option>
                                         {ALL_STORE_KEYS.map((k) => {
@@ -1949,11 +1963,11 @@ export function RoughViewTable({
 
                                     {/* TO STORE */}
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[11px] text-slate-500 font-semibold">To Shop:</span>
+                                      <span className="text-[10px] text-slate-500 font-semibold">To:</span>
                                       <select
                                         value={newTransferTo}
                                         onChange={(e) => setNewTransferTo(e.target.value as MatrixStoreKey)}
-                                        className="text-xs px-2 py-1 rounded border border-purple-300 bg-purple-50/50 font-bold text-purple-900 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                        className="text-[11px] px-1.5 py-1 rounded border border-purple-300 bg-purple-50/50 font-bold text-purple-900 focus:outline-none focus:ring-1 focus:ring-purple-500"
                                       >
                                         <option value="" disabled>Select Target Shop</option>
                                         {ALL_STORE_KEYS.filter((k) => k !== newTransferFrom).map((k) => {
@@ -1969,14 +1983,14 @@ export function RoughViewTable({
 
                                     {/* QUANTITY */}
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[11px] text-slate-500 font-semibold">Qty:</span>
+                                      <span className="text-[10px] text-slate-500 font-semibold">Qty:</span>
                                       <input
                                         type="number"
                                         min={1}
                                         max={newTransferFrom ? getAvailableStock(row, newTransferFrom) : 1}
                                         value={newTransferQty}
                                         onChange={(e) => setNewTransferQty(Math.max(1, parseInt(e.target.value) || 1))}
-                                        className="w-12 text-xs px-1.5 py-1 rounded border border-purple-300 bg-white font-mono font-bold text-center text-purple-900"
+                                        className="w-11 text-[11px] px-1 py-1 rounded border border-purple-300 bg-white font-mono font-bold text-center text-purple-900"
                                       />
                                     </div>
 
@@ -1989,15 +2003,15 @@ export function RoughViewTable({
                                         }
                                       }}
                                       disabled={!newTransferFrom || !newTransferTo || getAvailableStock(row, newTransferFrom) < newTransferQty}
-                                      className="px-3 py-1 rounded bg-purple-700 hover:bg-purple-800 disabled:bg-slate-300 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                                      className="px-2.5 py-1 rounded bg-purple-700 hover:bg-purple-800 disabled:bg-slate-300 text-white font-bold text-[11px] shadow-xs transition-all cursor-pointer"
                                     >
-                                      Apply Movement
+                                      Apply
                                     </button>
 
                                     <button
                                       type="button"
                                       onClick={() => setEditingRowKey(null)}
-                                      className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs transition-all cursor-pointer"
+                                      className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] transition-all cursor-pointer"
                                     >
                                       Cancel
                                     </button>
@@ -2011,28 +2025,28 @@ export function RoughViewTable({
                     })}
                   </tbody>
                   {shuffledResult.shuffledRows.length > 0 && (
-                    <tfoot className="bg-purple-100/70 border-t-2 border-purple-300 font-bold text-xs text-purple-950">
+                    <tfoot className="bg-purple-100/70 font-bold text-[11px] text-purple-950">
                       <tr>
-                        <td className="px-3.5 py-3 uppercase tracking-wider font-black text-purple-950">
-                          SHUFFLED TOTAL
+                        <td className="px-1.5 py-2 border-t-2 border-purple-300 uppercase tracking-wider font-black text-purple-950 text-center rounded-bl-xl">
+                          TOTAL
                         </td>
-                        <td className="px-3.5 py-3 text-center text-purple-400 font-mono">-</td>
-                        <td className="px-3.5 py-3 text-center text-purple-400 font-mono">-</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.kootapalli}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.karur}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.salem}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.namakkal}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.kumbakonam}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.thiruvannamalai}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.mallur}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmFashionsWarehouse}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmEShop}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.wholesaleShowroom}</td>
-                        <td className="px-3.5 py-3 text-right font-mono font-black text-purple-950 bg-purple-200/90">
+                        <td className="px-1.5 py-2 border-t-2 border-purple-300 text-center text-purple-400 font-mono">-</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center text-purple-400 font-mono">-</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.kootapalli}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.karur}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.salem}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.namakkal}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.kumbakonam}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.thiruvannamalai}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.mallur}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.gmFashionsWarehouse}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.gmEShop}</td>
+                        <td className="px-1 py-2 border-t-2 border-purple-300 text-center font-mono">{shuffledTotals.wholesaleShowroom}</td>
+                        <td className={`px-1.5 py-2 border-t-2 border-purple-300 text-center font-mono font-black text-purple-950 bg-purple-200/90${!isShuffled ? ' rounded-br-xl' : ''}`}>
                           {shuffledTotals.sizeTotal}
                         </td>
                         {isShuffled && (
-                          <td className="px-3.5 py-3 text-center font-bold text-purple-950 bg-purple-200/90">
+                          <td className="px-1.5 py-2 border-t-2 border-purple-300 text-center font-bold text-purple-950 bg-purple-200/90 rounded-br-xl text-[10px]">
                             {totalActiveTransfersCount} movements
                           </td>
                         )}
@@ -2046,20 +2060,20 @@ export function RoughViewTable({
 
           {/* 4. FINAL PREDICTION MATRIX (Clean Final Target Stocks after all Shuffles) */}
           {isShuffled && matrixData.length > 0 && (
-            <div id="prediction-matrix-section" className="space-y-3 pt-4 border-t-2 border-slate-300">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block w-3 h-3 rounded-full bg-emerald-600"></span>
-                  <h3 className="text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <div id="prediction-matrix-section" className="space-y-2 pt-3 border-t border-slate-300">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5">
                     <span>Final Prediction Matrix</span>
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">
                       {shuffleMode === 'manual'
                         ? 'Post-Manual Final Target Inventory'
                         : 'Post-Shuffle Final Target Inventory'}
                     </span>
                   </h3>
                 </div>
-                <div className="text-xs text-slate-500 font-medium">
+                <div className="text-[11px] text-slate-500 font-medium">
                   {shuffleMode === 'manual'
                     ? 'Clean resultant stock count for all stores after your custom manual transfers'
                     : 'Clean resultant stock count for all stores after redistribution'}
@@ -2068,52 +2082,51 @@ export function RoughViewTable({
 
               <div
                 id="prediction-matrix-table-wrapper"
-                className="overflow-x-auto rounded-xl border border-emerald-300 bg-white shadow-xs"
+                className="overflow-x-auto lg:overflow-x-clip rounded-xl border border-emerald-300 bg-white shadow-xs"
               >
                 <table
                   id="prediction-matrix-table"
-                  className="w-full text-left text-xs border-collapse"
+                  className="w-full text-left text-[11px] border-separate border-spacing-0"
                 >
                   <thead>
-                    <tr className="bg-emerald-50/80 text-emerald-900 font-bold uppercase text-[11px] tracking-wider border-b border-emerald-200">
-                      <th className="px-3.5 py-3">Color</th>
-                      <th className="px-3.5 py-3 font-mono">Toon Label</th>
-                      <th className="px-3.5 py-3 text-center">Size</th>
-                      <th className="px-3.5 py-3 text-right" title="Koottappalli">KP</th>
-                      <th className="px-3.5 py-3 text-right" title="Karur">KR</th>
-                      <th className="px-3.5 py-3 text-right" title="Salem">SLM</th>
-                      <th className="px-3.5 py-3 text-right" title="Namakkal">NKL</th>
-                      <th className="px-3.5 py-3 text-right" title="Kumbakonam">KUM</th>
-                      <th className="px-3.5 py-3 text-right" title="Thiruvannamalai">TVM</th>
-                      <th className="px-3.5 py-3 text-right" title="Mallur">MLR</th>
-                      <th className="px-3.5 py-3 text-right" title="GM Fashions Warehouse">GMW</th>
-                      <th className="px-3.5 py-3 text-right" title="GM E-Shop">GM E-Shop</th>
-                      <th className="px-3.5 py-3 text-right" title="Wholesale Showroom">WR</th>
-                      <th className="px-3.5 py-3 text-right font-bold text-emerald-950 bg-emerald-100">
+                    <tr className="text-emerald-900 font-bold uppercase text-[10px] tracking-wider leading-tight">
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-2 py-2 text-center rounded-tl-xl">Color</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-2 py-2 text-center font-mono">Toon Label</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-center">Size</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Koottappalli">KP</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Karur">KR</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Salem">SLM</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Namakkal">NKL</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Kumbakonam">KUM</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Thiruvannamalai">TVM</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Mallur">MLR</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="GM Fashions Warehouse">GMW</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="GM E-Shop">GM E-Shop</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-50 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-1.5 py-2 text-right" title="Wholesale Showroom">WR</th>
+                      <th className="sticky top-0 lg:top-16 z-20 bg-emerald-100 border-b border-emerald-200 shadow-[0_1px_0_0_#a7f3d0] px-2 py-2 text-right font-bold text-emerald-950 rounded-tr-xl">
                         Size Total
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-emerald-50 text-xs text-slate-700">
+                  <tbody className="text-[11px] text-slate-700">
                     {shuffledResult.shuffledRows.map((row, idx) => {
                       const gInfo = groupInfoMap.get(idx);
                       const isFirst = gInfo ? gInfo.isFirst : true;
                       const count = gInfo ? gInfo.count : 1;
+                      const predRowBorder = `border-b border-emerald-50${isFirst && idx > 0 ? ' border-t-2 border-t-emerald-100' : ''}`;
 
                       return (
                         <tr
                           key={`pred-matrix-${idx}`}
-                          className={`hover:bg-emerald-50/20 transition-colors ${
-                            isFirst && idx > 0 ? 'border-t-2 border-emerald-100' : ''
-                          }`}
+                          className="hover:bg-emerald-50/20 transition-colors"
                         >
                           {isFirst && (
                             <td
                               rowSpan={count}
-                              className="px-3.5 py-3 text-center align-middle border-r border-emerald-100 bg-white font-medium"
+                              className={`px-2 py-2 text-center align-middle border-r border-emerald-100 bg-white font-medium ${predRowBorder}`}
                             >
                               <span
-                                className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border shadow-2xs ${getColourBadgeClass(
+                                className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-[10px] font-bold border leading-tight ${getColourBadgeClass(
                                   row.colour
                                 )}`}
                               >
@@ -2124,17 +2137,17 @@ export function RoughViewTable({
                           {isFirst && (
                             <td
                               rowSpan={count}
-                              className="px-3.5 py-3 text-center align-middle font-mono font-bold text-emerald-900 bg-emerald-50/30 border-r border-emerald-100"
+                              className={`px-2 py-2 text-center align-middle font-mono text-[10px] font-bold text-emerald-900 bg-emerald-50/30 border-r border-emerald-100 whitespace-nowrap ${predRowBorder}`}
                             >
                               {row.toonLabel}
                             </td>
                           )}
-                          <td className="px-3.5 py-2.5 text-center font-mono font-bold text-slate-800 border-r border-emerald-100">
-                            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+                          <td className={`px-1.5 py-1.5 text-center font-mono font-bold text-slate-800 border-r border-emerald-100 ${predRowBorder}`}>
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px]">
                               {row.size}
                             </span>
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.kootapalli > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.kootapalli}
@@ -2143,7 +2156,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.karur > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.karur}
@@ -2152,7 +2165,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.salem > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.salem}
@@ -2161,7 +2174,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.namakkal > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.namakkal}
@@ -2170,7 +2183,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.kumbakonam > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.kumbakonam}
@@ -2179,7 +2192,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.thiruvannamalai > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.thiruvannamalai}
@@ -2188,7 +2201,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.mallur > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.mallur}
@@ -2197,7 +2210,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.gmFashionsWarehouse > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                                 {row.gmFashionsWarehouse}
@@ -2206,7 +2219,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.gmEShop > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 font-bold border border-sky-200">
                                 {row.gmEShop}
@@ -2215,7 +2228,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
+                          <td className={`px-1.5 py-1.5 text-right font-mono ${predRowBorder}`}>
                             {row.wholesaleShowroom > 0 ? (
                               <span className="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold border border-amber-200">
                                 {row.wholesaleShowroom}
@@ -2224,7 +2237,7 @@ export function RoughViewTable({
                               <span className="text-slate-300">0</span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-950 bg-emerald-50/70">
+                          <td className={`px-2 py-1.5 text-right font-mono font-bold text-emerald-950 bg-emerald-50/70 ${predRowBorder}`}>
                             {row.sizeTotal}
                           </td>
                         </tr>
@@ -2232,24 +2245,24 @@ export function RoughViewTable({
                     })}
                   </tbody>
                   {shuffledResult.shuffledRows.length > 0 && (
-                    <tfoot className="bg-emerald-100/70 border-t-2 border-emerald-300 font-bold text-xs text-emerald-950">
+                    <tfoot className="bg-emerald-100/70 font-bold text-[11px] text-emerald-950">
                       <tr>
-                        <td className="px-3.5 py-3 uppercase tracking-wider font-black text-emerald-950">
+                        <td className="px-2 py-2 border-t-2 border-emerald-300 uppercase tracking-wider font-black text-emerald-950 text-center rounded-bl-xl">
                           PREDICTED TOTAL
                         </td>
-                        <td className="px-3.5 py-3 text-center text-emerald-400 font-mono">-</td>
-                        <td className="px-3.5 py-3 text-center text-emerald-400 font-mono">-</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.kootapalli}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.karur}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.salem}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.namakkal}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.kumbakonam}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.thiruvannamalai}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.mallur}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmFashionsWarehouse}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.gmEShop}</td>
-                        <td className="px-3.5 py-3 text-right font-mono">{shuffledTotals.wholesaleShowroom}</td>
-                        <td className="px-3.5 py-3 text-right font-mono font-black text-emerald-950 bg-emerald-200/90">
+                        <td className="px-2 py-2 border-t-2 border-emerald-300 text-center text-emerald-400 font-mono">-</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-center text-emerald-400 font-mono">-</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.kootapalli}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.karur}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.salem}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.namakkal}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.kumbakonam}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.thiruvannamalai}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.mallur}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.gmFashionsWarehouse}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.gmEShop}</td>
+                        <td className="px-1.5 py-2 border-t-2 border-emerald-300 text-right font-mono">{shuffledTotals.wholesaleShowroom}</td>
+                        <td className="px-2 py-2 border-t-2 border-emerald-300 text-right font-mono font-black text-emerald-950 bg-emerald-200/90 rounded-br-xl">
                           {shuffledTotals.sizeTotal}
                         </td>
                       </tr>
